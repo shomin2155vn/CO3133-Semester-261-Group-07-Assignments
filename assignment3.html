@@ -117,71 +117,40 @@
 
     <section id="problem-statement">
       <h2 class="section-title">Problem statement</h2>
-      <p>
-        During a natural disaster, people post photographs and short messages
-        about damage, casualties and relief efforts on social media. Humanitarian
-        classification of CrisisMMD posts is a supervised multimodal task: given
-        one tweet and one image attached to it, predict the single humanitarian
-        category assigned to that pair. The study asks how much each modality
-        supports classification on its own, whether combining image and text
-        improves over the stronger unimodal baseline, and whether a learned,
-        input-dependent gate combines the two modalities better than simple
-        concatenation when the encoder representations are held fixed.
-        Macro-F1 is the primary metric because it gives equal weight to all
-        five categories.
-      </p>
+
+      <h3>Real-world motivation</h3>
+      <p>During natural disasters, people post large volumes of tweets with images that describe damage, casualties and relief needs. Humanitarian organizations cannot read this stream manually, so an automatic classifier can provide an initial humanitarian category for each post, helping responders prioritize reports about damaged infrastructure, affected people, or rescue and donation efforts. This report studies that categorization step using the humanitarian task of CrisisMMD. The task is limited to assigning one broad humanitarian category to a tweet–image pair; the available labels do not support estimating damage severity, locating incidents, or verifying whether a report is true.</p>
+      <p>Because each post combines a short text with an image, the problem is naturally multimodal: the text and the image can each carry evidence about the humanitarian category, and either modality alone may be ambiguous or uninformative.</p>
+
+      <h3>Task definition</h3>
       <p>The task is defined by the following elements:</p>
       <ul>
         <li>
-          <strong>Prediction unit:</strong> One image–tweet pair, i.e. one
-          dataset row containing one tweet text, one attached image and a
-          shared pair-level label. A tweet with several attached images yields
-          several pairs, and the same text or image can occur in more than one
-          pair.
+          <strong>Input:</strong> One <em>tweet–image pair</em>: the English tweet text (a string that may contain user mentions, hashtags, retweet markers and shortened URLs) and one image attached to that tweet, with variable width and height. Each row also carries metadata (<code>event_name</code>, <code>tweet_id</code>, <code>image_id</code>) that is not used as a model input. Formally, an input is the pair
+          <code>x = (x<sup>txt</sup>, x<sup>img</sup>)</code>, where <code>x<sup>txt</sup></code> is a sequence of characters and <code>x<sup>img</sup></code> is an RGB image of arbitrary size. Text-only and image-only formulations are special cases that use a single component of <code>x</code>.
         </li>
         <li>
-          <strong>Input:</strong> An RGB image whose source dimensions vary,
-          preprocessed to a float32 tensor
-          <code>x<sub>img</sub> &isin; ℝ<sup>3&times;224&times;224</sup></code>,
-          and the cleaned tweet, tokenized by the DistilBERT uncased tokenizer
-          into at most 64 token IDs with an attention mask.
+          <strong>Output:</strong> Five logits, one for each humanitarian class in <a href="#table-4">Table 4</a>. A softmax converts these logits to a probability vector, and the class with the largest probability is returned as the prediction. The dataset stores labels as integers 0–4, which correspond to the class names in alphabetical order (Affected individuals; Infrastructure and utility damage; Not humanitarian; Other relevant information; Rescue, volunteering, or donation effort), matching the row order of <a href="#table-4">Table 4</a>.
         </li>
         <li>
-          <strong>Output:</strong> Five logits
-          <code>z<sub>&theta;</sub>(x<sub>img</sub>, x<sub>text</sub>) &isin; ℝ<sup>5</sup></code>,
-          one for each humanitarian category (Affected individuals;
-          Infrastructure and utility damage; Rescue, volunteering, or donation
-          effort; Other relevant information; Not humanitarian). The model
-          therefore learns a mapping
-          <code>f<sub>&theta;</sub> : 𝓘<sub>RGB</sub> &times; 𝓣 &rarr; {0, 1, 2, 3, 4}</code>,
-          and the predicted label is the highest-scoring class. Unimodal
-          baselines receive only one of the two inputs.
-        </li>
-        <li>
-          <strong>Objective and primary metric:</strong> Training minimizes
-          unweighted multiclass cross-entropy in FP32. Held-out performance is
-          assessed primarily with test macro-F1, alongside accuracy,
-          macro-precision, macro-recall, per-class metrics and compute cost.
-        </li>
-        <li>
-          <strong>Main difficulties:</strong> The class distribution is
-          strongly imbalanced (about 45.8 : 1 between the largest and smallest
-          training classes, with only nine Affected individuals pairs in the
-          test split). One pair can contain cues for several classes, and
-          either modality viewed alone can be ambiguous. Repeated tweets and
-          reposted images also create overlap across the predefined splits,
-          which must be removed before any fair evaluation.
+          <strong>Prediction unit:</strong> The tweet–image pair, with exactly one humanitarian label shared by its text and its image. This is supervised, single-label, multiclass multimodal classification.
         </li>
       </ul>
-      <p>
-        The image-only and text-only baselines use different pretrained
-        encoders, so their comparison describes complete encoder–head
-        configurations rather than an intrinsic ranking of the two modalities.
-        Concatenation and gated fusion share the same frozen encoder outputs,
-        256-dimensional projections, data and training settings; their
-        comparison isolates the fusion operator, together with the extra
-        capacity that the gate introduces.
-      </p>
+
+      <h3>Mathematical formulation</h3>
+      <p>For a training set <code>𝒟<sub>tr</sub> = {(x<sub>i</sub>, y<sub>i</sub>)}<sub>i=1</sub><sup>6126</sup></code>, where <code>y<sub>i</sub> &isin; {0, …, 4}</code>, the model computes logits <code>z<sub>&theta;</sub>(x<sub>i</sub>)</code> and</p>
+      <p style="text-align:center;"><code>p<sub>&theta;</sub>(y = k | x<sub>i</sub>) = exp(z<sub>&theta;,k</sub>(x<sub>i</sub>)) / &sum;<sub>j=0</sub><sup>4</sup> exp(z<sub>&theta;,j</sub>(x<sub>i</sub>)),&emsp; ŷ<sub>i</sub> = argmax<sub>k &isin; {0,…,4}</sub> p<sub>&theta;</sub>(y = k | x<sub>i</sub>).</code></p>
+      <p>The parameters <code>&theta;</code> are learned by minimizing the cross-entropy over the training set:</p>
+      <p style="text-align:center;"><code>&Lscr;(&theta;) = &minus;(1 / N<sub>tr</sub>) &sum;<sub>i=1</sub><sup>N<sub>tr</sub></sup> log p<sub>&theta;</sub>(y = y<sub>i</sub> | x<sub>i</sub>).</code></p>
+
+      <h3>Main difficulties</h3>
+      <ul class="pipeline-notes-list">
+        <li><strong>Noisy text.</strong> Tweets are short, informal and noisy: they contain hashtags, mentions, abbreviations, retweet prefixes and URLs, and the same text can accompany several different images.</li>
+        <li><strong>Heterogeneous images.</strong> Images range from photographs of damage to screenshots, maps, memes and infographics, with variable quality and size.</li>
+        <li><strong>Overlapping categories.</strong> A photo of volunteers clearing a collapsed house shows both infrastructure damage and a rescue effort, even though the pair carries one label.</li>
+        <li><strong>Class imbalance and event shift.</strong> Affected individuals forms about 1% of the training pairs, and content differs across the seven disaster events.</li>
+        <li><strong>Agreed-label subset.</strong> Only pairs on which the text and image annotations coincide are kept, which excludes the harder cases where the two modalities disagree.</li>
+      </ul>
     </section>
 
     <section id="dataset-eda">
@@ -189,50 +158,75 @@
 
       <h3>Dataset description</h3>
       <h4>Source, version and license</h4>
-      <p><strong>Original source.</strong> CrisisMMD was released by the Qatar Computing Research Institute (QCRI) and introduced by Alam, Ofli and Imran (2018) in <em>CrisisMMD: Multimodal Twitter Datasets from Natural Disasters</em> (ICWSM 2018). It contains tweets and their attached images collected during seven natural disasters, including Hurricanes Harvey, Irma and Maria and the Mexico earthquake. The <a href="https://huggingface.co/datasets/QCRI/CrisisMMD" target="_blank" rel="noopener">official QCRI/CrisisMMD v2.0 release</a> provides several annotation tasks; this project uses the humanitarian task.</p>
-      <p><strong>Hosted version used.</strong> We load the <code>humanitarian</code> configuration of <a href="https://huggingface.co/datasets/pranitchawla/crisismmd-mteb" target="_blank" rel="noopener"><code>pranitchawla/crisismmd-mteb</code></a> on Hugging Face, pinned to revision <code>a935fda3cee8a5250746a8d1d6278214d615cc89</code>. This configuration is a conversion of the official v2.0 release and uses its agreed-label split, in which the image annotation and the tweet annotation belong to the same category.</p>
-      <p><strong>License and use.</strong> The hosted dataset declares the CC BY-NC-SA 4.0 license, which permits non-commercial use with attribution and share-alike redistribution. This project uses the data for academic coursework only and does not redistribute the images or tweets.</p>
-
-      <h4>Format, counts and size</h4>
+      <p>CrisisMMD was released by the Qatar Computing Research Institute (QCRI) and introduced by Alam, Ofli and Imran (ICWSM 2018). It contains tweets with images collected during seven natural disasters in 2017. The humanitarian task split used here is the text–image agreed-label benchmark of Ofli, Alam and Imran (ISCRAM 2020). This report uses the <code>humanitarian</code> configuration of the Hugging Face repackaging <code>pranitchawla/crisismmd-mteb</code>, stored as Parquet. <a href="#table-2">Table 2</a> distinguishes the original release from the copy used for reproducibility.</p>
       <div class="table-wrap">
         <table id="table-2" class="members">
-          <caption class="table-caption">Table 2 · CrisisMMD humanitarian dataset overview</caption>
+          <caption class="table-caption">Table 2 · CrisisMMD dataset overview and distribution sources</caption>
           <thead>
-            <tr><th>Property</th><th>Value</th></tr>
+            <tr><th>Field</th><th>Description</th></tr>
           </thead>
           <tbody>
-            <tr><td>Dataset name</td><td>CrisisMMD, humanitarian configuration</td></tr>
-            <tr><td>Hosted source</td><td>Hugging Face: <code>pranitchawla/crisismmd-mteb</code>, configuration <code>humanitarian</code></td></tr>
-            <tr><td>Original source</td><td>QCRI/CrisisMMD v2.0 (agreed-label split)</td></tr>
-            <tr><td>Version</td><td>Hosted dataset revision <code>a935fda3cee8a5250746a8d1d6278214d615cc89</code></td></tr>
-            <tr><td>Total pairs (original)</td><td>8,079 usable image–tweet pairs (train 6,126; validation 998; test 955)</td></tr>
-            <tr><td>Classes</td><td>5 humanitarian categories; one integer label (0–4) per pair</td></tr>
-            <tr><td>Record fields</td><td>Tweet text, attached image, shared class label, event name, <code>tweet_id</code> and <code>image_id</code></td></tr>
-            <tr><td>Train-set imbalance</td><td>Class counts range from 71 (Affected individuals) to 3,252 (Not humanitarian)</td></tr>
-            <tr><td>License</td><td>CC BY-NC-SA 4.0 (declared by the hosted dataset)</td></tr>
+            <tr><td>Dataset</td><td>CrisisMMD humanitarian task (agreed labels), comprising 8,079 tweet–image pairs in 5 categories from 7 disaster events</td></tr>
+            <tr><td>Original source</td><td><a href="https://crisisnlp.qcri.org/crisismmd" target="_blank" rel="noopener">CrisisNLP at QCRI</a>; Alam et al. (2018), <a href="https://arxiv.org/abs/1805.00713" target="_blank" rel="noopener">arXiv:1805.00713</a></td></tr>
+            <tr><td>Benchmark split</td><td>Ofli et al. (2020), <a href="https://arxiv.org/abs/2004.11838" target="_blank" rel="noopener">arXiv:2004.11838</a>, <code>text_img_agreed_lab</code> splits</td></tr>
+            <tr><td>Hugging Face mirror</td><td><a href="https://huggingface.co/datasets/pranitchawla/crisismmd-mteb" target="_blank" rel="noopener"><code>pranitchawla/crisismmd-mteb</code></a>, config <code>humanitarian</code></td></tr>
+            <tr><td>Mirror format</td><td>Parquet, one row per tweet–image pair</td></tr>
+            <tr><td>License</td><td>CC BY-NC-SA 4.0, as declared for the official QCRI release</td></tr>
           </tbody>
         </table>
       </div>
 
-      <h4>Task, modalities and annotations</h4>
-      <p>The task is five-class, single-label classification of paired image and text data. Each label is assigned at pair level from the agreed-label split, so the same category describes both the image and the tweet. Class IDs 0–4 are assigned in the order Affected individuals; Infrastructure and utility damage; Rescue, volunteering, or donation effort; Other relevant information; Not humanitarian.</p>
+      <h4>Collection and labeling pipeline</h4>
+      <p>The original authors collected about 14.2 million tweets and 576,294 images with keyword and hashtag filters during seven 2017 events: Hurricanes Harvey, Irma and Maria, the Mexico and Iraq–Iran earthquakes, the California wildfires, and the Sri Lanka floods. After filtering, 16,097 tweets with 18,126 attached images were annotated on Figure Eight (formerly CrowdFlower). Text and images were labeled <em>separately</em> for three tasks: informativeness, humanitarian category and damage severity. A final label required agreement among three annotators, and test questions screened out low-quality annotators.</p>
+      <p>For the benchmark split, Ofli et al. kept only pairs whose text and image received the same humanitarian label, and merged minority categories into five classes: <em>injured or dead people</em> and <em>missing or found people</em> became <em>affected individuals</em>, and <em>vehicle damage</em> became <em>infrastructure and utility damage</em>. Tweets with multiple images were placed entirely in the training split, so no tweet text appears in both training and validation or test. The Hugging Face mirror preserves these splits, renaming <code>dev</code> to <code>validation</code>, and stores one row per tweet–image pair with columns <code>image</code>, <code>text</code>, <code>label</code>, <code>event_name</code>, <code>tweet_id</code> and <code>image_id</code>.</p>
+      <p>Each category covers diverse content. Following the annotation guidelines of Alam et al., <em>infrastructure and utility damage</em> covers damaged houses, roads, bridges and power lines as well as flooded streets; <em>rescue, volunteering, or donation effort</em> covers evacuations, shelters, medical aid and donations; and <em>other relevant information</em> collects humanitarian content that fits none of the specific categories. A post can contain several kinds of humanitarian content, so a single class label simplifies it.</p>
+
+      <h4>Sample counts and annotation format</h4>
+      <p>The humanitarian configuration contains 8,079 tweet–image pairs built from 7,216 unique tweets. Each pair has one categorical label encoded as an integer in {0, …, 4}. The supplied annotations support single-label classification of the whole pair.</p>
+      <p><a href="#table-3">Table 3</a> gives the predefined partition sizes and their intended roles. The partitions are fixed by the benchmark, which keeps results comparable across studies. Split percentages are based on the 8,079 pairs. <a href="#table-4">Table 4</a> reports the counts by class.</p>
       <div class="table-wrap">
         <table id="table-3" class="members">
-          <caption class="table-caption">Table 3 · Task, modalities, input and output specification</caption>
+          <caption class="table-caption">Table 3 · CrisisMMD humanitarian split sizes and their intended roles</caption>
           <thead>
-            <tr><th>Component</th><th>Definition</th></tr>
+            <tr><th>Split</th><th>Original</th><th>Share</th><th>Role</th></tr>
           </thead>
           <tbody>
-            <tr><td>Task</td><td>Five-class, single-label classification</td></tr>
-            <tr><td>Modalities</td><td>Image and text</td></tr>
-            <tr><td>Input</td><td>One RGB image and its associated tweet text; source image dimensions vary</td></tr>
-            <tr><td>Output</td><td>One categorical label from the five humanitarian classes (class ID 0–4)</td></tr>
-            <tr><td>Annotation type</td><td>Pair-level categorical label from the agreed-label split</td></tr>
-            <tr><td>Text preprocessing</td><td>Encoding and HTML cleanup; removal of URLs, mentions and leading retweet prefixes; hashtag words are retained</td></tr>
+            <tr><td>Training</td><td class="mono">6,126</td><td class="mono">75.83%</td><td>Model fitting (5,263 unique tweets)</td></tr>
+            <tr><td>Validation</td><td class="mono">998</td><td class="mono">12.35%</td><td>Model and checkpoint selection</td></tr>
+            <tr><td>Test</td><td class="mono">955</td><td class="mono">11.82%</td><td>Final test evaluation</td></tr>
+            <tr><td><strong>Total</strong></td><td class="mono"><strong>8,079</strong></td><td class="mono"><strong>100.00%</strong></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table id="table-4" class="members">
+          <caption class="table-caption">Table 4 · CrisisMMD humanitarian class counts per split (Ofli et al., 2020)</caption>
+          <thead>
+            <tr><th>Index</th><th>Class</th><th>Train</th><th>Validation</th><th>Test</th><th>Total</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">0</td><td>Affected individuals</td><td class="mono">71</td><td class="mono">9</td><td class="mono">9</td><td class="mono">89</td></tr>
+            <tr><td class="mono">1</td><td>Infrastructure and utility damage</td><td class="mono">612</td><td class="mono">80</td><td class="mono">81</td><td class="mono">773</td></tr>
+            <tr><td class="mono">2</td><td>Not humanitarian</td><td class="mono">3,252</td><td class="mono">521</td><td class="mono">504</td><td class="mono">4,277</td></tr>
+            <tr><td class="mono">3</td><td>Other relevant information</td><td class="mono">1,279</td><td class="mono">239</td><td class="mono">235</td><td class="mono">1,753</td></tr>
+            <tr><td class="mono">4</td><td>Rescue, volunteering, or donation effort</td><td class="mono">912</td><td class="mono">149</td><td class="mono">126</td><td class="mono">1,187</td></tr>
+            <tr><td></td><td><strong>Total</strong></td><td class="mono"><strong>6,126</strong></td><td class="mono"><strong>998</strong></td><td class="mono"><strong>955</strong></td><td class="mono"><strong>8,079</strong></td></tr>
           </tbody>
         </table>
       </div>
 
+      <h4>Storage size and memory footprint</h4>
+      <p>The humanitarian configuration occupies about 861 MB as downloaded Parquet files and about 954 MB once loaded as a Hugging Face dataset, as reported on the dataset card; almost all of this is image data.</p>
+      <p>On average, a stored tweet–image pair therefore takes about 107 KB, and the text field accounts for a negligible fraction of this. Images are stored as encoded files with their original resolutions, so the in-memory footprint after decoding is considerably larger than the on-disk size and depends on the resolution at which images are processed.</p>
+
+      <h4 id="dataset-bias-and-limitations">Dataset bias and limitations</h4>
+      <ul class="pipeline-notes-list">
+        <li><strong>Class imbalance.</strong> <em>Not humanitarian</em> accounts for 53.09% of the training pairs, and has about 45.8 times as many pairs as <em>affected individuals</em> (3,252 vs. 71). The validation and test splits contain only 9 <em>affected individuals</em> pairs each, so per-class scores for this class are unstable. Accuracy is therefore dominated by the majority class, and class-averaged measures such as macro-F1 are more informative.</li>
+        <li><strong>Broad and overlapping categories.</strong> <em>Other relevant information</em> is a catch-all class, and damage, rescue and affected people often appear in the same post while carrying a single label.</li>
+        <li><strong>Agreed-label selection bias.</strong> Only pairs whose text and image labels coincide are kept, so the benchmark under-represents ambiguous posts and cases where one modality is uninformative, and results may overstate performance on the full tweet stream.</li>
+        <li><strong>Event and platform bias.</strong> All data come from English tweets about seven 2017 events, dominated by North American hurricanes. Models may learn event-specific vocabulary and visual cues that do not transfer to other disasters, regions, languages or platforms.</li>
+        <li><strong>Duplicates and grouping metadata.</strong> Multi-image tweets repeat the same text across several training rows (6,126 pairs from 5,263 tweets), and retweets can repeat content across tweets. The supplied <code>tweet_id</code> and <code>event_name</code> columns allow grouped or event-wise splitting.</li>
+      </ul>
     </section>
 
     <section id="methodology">
