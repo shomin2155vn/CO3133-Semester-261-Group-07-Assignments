@@ -115,14 +115,124 @@
 
     
 
-    <section>
+    <section id="problem-statement">
       <h2 class="section-title">Problem statement</h2>
-      <div class="stub-note"></div>
+      <p>
+        During a natural disaster, people post photographs and short messages
+        about damage, casualties and relief efforts on social media. Humanitarian
+        classification of CrisisMMD posts is a supervised multimodal task: given
+        one tweet and one image attached to it, predict the single humanitarian
+        category assigned to that pair. The study asks how much each modality
+        supports classification on its own, whether combining image and text
+        improves over the stronger unimodal baseline, and whether a learned,
+        input-dependent gate combines the two modalities better than simple
+        concatenation when the encoder representations are held fixed.
+        Macro-F1 is the primary metric because it gives equal weight to all
+        five categories.
+      </p>
+      <p>The task is defined by the following elements:</p>
+      <ul>
+        <li>
+          <strong>Prediction unit:</strong> One image–tweet pair, i.e. one
+          dataset row containing one tweet text, one attached image and a
+          shared pair-level label. A tweet with several attached images yields
+          several pairs, and the same text or image can occur in more than one
+          pair.
+        </li>
+        <li>
+          <strong>Input:</strong> An RGB image whose source dimensions vary,
+          preprocessed to a float32 tensor
+          <code>x<sub>img</sub> &isin; ℝ<sup>3&times;224&times;224</sup></code>,
+          and the cleaned tweet, tokenized by the DistilBERT uncased tokenizer
+          into at most 64 token IDs with an attention mask.
+        </li>
+        <li>
+          <strong>Output:</strong> Five logits
+          <code>z<sub>&theta;</sub>(x<sub>img</sub>, x<sub>text</sub>) &isin; ℝ<sup>5</sup></code>,
+          one for each humanitarian category (Affected individuals;
+          Infrastructure and utility damage; Rescue, volunteering, or donation
+          effort; Other relevant information; Not humanitarian). The model
+          therefore learns a mapping
+          <code>f<sub>&theta;</sub> : 𝓘<sub>RGB</sub> &times; 𝓣 &rarr; {0, 1, 2, 3, 4}</code>,
+          and the predicted label is the highest-scoring class. Unimodal
+          baselines receive only one of the two inputs.
+        </li>
+        <li>
+          <strong>Objective and primary metric:</strong> Training minimizes
+          unweighted multiclass cross-entropy in FP32. Held-out performance is
+          assessed primarily with test macro-F1, alongside accuracy,
+          macro-precision, macro-recall, per-class metrics and compute cost.
+        </li>
+        <li>
+          <strong>Main difficulties:</strong> The class distribution is
+          strongly imbalanced (about 45.8 : 1 between the largest and smallest
+          training classes, with only nine Affected individuals pairs in the
+          test split). One pair can contain cues for several classes, and
+          either modality viewed alone can be ambiguous. Repeated tweets and
+          reposted images also create overlap across the predefined splits,
+          which must be removed before any fair evaluation.
+        </li>
+      </ul>
+      <p>
+        The image-only and text-only baselines use different pretrained
+        encoders, so their comparison describes complete encoder–head
+        configurations rather than an intrinsic ranking of the two modalities.
+        Concatenation and gated fusion share the same frozen encoder outputs,
+        256-dimensional projections, data and training settings; their
+        comparison isolates the fusion operator, together with the extra
+        capacity that the gate introduces.
+      </p>
     </section>
 
-    <section>
+    <section id="dataset-eda">
       <h2 class="section-title">Dataset description and EDA</h2>
-      <div class="stub-note"></div>
+
+      <h3>Dataset description</h3>
+      <h4>Source, version and license</h4>
+      <p><strong>Original source.</strong> CrisisMMD was released by the Qatar Computing Research Institute (QCRI) and introduced by Alam, Ofli and Imran (2018) in <em>CrisisMMD: Multimodal Twitter Datasets from Natural Disasters</em> (ICWSM 2018). It contains tweets and their attached images collected during seven natural disasters, including Hurricanes Harvey, Irma and Maria and the Mexico earthquake. The <a href="https://huggingface.co/datasets/QCRI/CrisisMMD" target="_blank" rel="noopener">official QCRI/CrisisMMD v2.0 release</a> provides several annotation tasks; this project uses the humanitarian task.</p>
+      <p><strong>Hosted version used.</strong> We load the <code>humanitarian</code> configuration of <a href="https://huggingface.co/datasets/pranitchawla/crisismmd-mteb" target="_blank" rel="noopener"><code>pranitchawla/crisismmd-mteb</code></a> on Hugging Face, pinned to revision <code>a935fda3cee8a5250746a8d1d6278214d615cc89</code>. This configuration is a conversion of the official v2.0 release and uses its agreed-label split, in which the image annotation and the tweet annotation belong to the same category.</p>
+      <p><strong>License and use.</strong> The hosted dataset declares the CC BY-NC-SA 4.0 license, which permits non-commercial use with attribution and share-alike redistribution. This project uses the data for academic coursework only and does not redistribute the images or tweets.</p>
+
+      <h4>Format, counts and size</h4>
+      <div class="table-wrap">
+        <table id="table-2" class="members">
+          <caption class="table-caption">Table 2 · CrisisMMD humanitarian dataset overview</caption>
+          <thead>
+            <tr><th>Property</th><th>Value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Dataset name</td><td>CrisisMMD, humanitarian configuration</td></tr>
+            <tr><td>Hosted source</td><td>Hugging Face: <code>pranitchawla/crisismmd-mteb</code>, configuration <code>humanitarian</code></td></tr>
+            <tr><td>Original source</td><td>QCRI/CrisisMMD v2.0 (agreed-label split)</td></tr>
+            <tr><td>Version</td><td>Hosted dataset revision <code>a935fda3cee8a5250746a8d1d6278214d615cc89</code></td></tr>
+            <tr><td>Total pairs (original)</td><td>8,079 usable image–tweet pairs (train 6,126; validation 998; test 955)</td></tr>
+            <tr><td>Classes</td><td>5 humanitarian categories; one integer label (0–4) per pair</td></tr>
+            <tr><td>Record fields</td><td>Tweet text, attached image, shared class label, event name, <code>tweet_id</code> and <code>image_id</code></td></tr>
+            <tr><td>Train-set imbalance</td><td>Class counts range from 71 (Affected individuals) to 3,252 (Not humanitarian)</td></tr>
+            <tr><td>License</td><td>CC BY-NC-SA 4.0 (declared by the hosted dataset)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Task, modalities and annotations</h4>
+      <p>The task is five-class, single-label classification of paired image and text data. Each label is assigned at pair level from the agreed-label split, so the same category describes both the image and the tweet. Class IDs 0–4 are assigned in the order Affected individuals; Infrastructure and utility damage; Rescue, volunteering, or donation effort; Other relevant information; Not humanitarian.</p>
+      <div class="table-wrap">
+        <table id="table-3" class="members">
+          <caption class="table-caption">Table 3 · Task, modalities, input and output specification</caption>
+          <thead>
+            <tr><th>Component</th><th>Definition</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Task</td><td>Five-class, single-label classification</td></tr>
+            <tr><td>Modalities</td><td>Image and text</td></tr>
+            <tr><td>Input</td><td>One RGB image and its associated tweet text; source image dimensions vary</td></tr>
+            <tr><td>Output</td><td>One categorical label from the five humanitarian classes (class ID 0–4)</td></tr>
+            <tr><td>Annotation type</td><td>Pair-level categorical label from the agreed-label split</td></tr>
+            <tr><td>Text preprocessing</td><td>Encoding and HTML cleanup; removal of URLs, mentions and leading retweet prefixes; hashtag words are retained</td></tr>
+          </tbody>
+        </table>
+      </div>
+
     </section>
 
     <section id="methodology">
