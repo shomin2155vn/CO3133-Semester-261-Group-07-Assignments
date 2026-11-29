@@ -23,7 +23,21 @@
 <main>
   <div class="wrap">
     <p class="breadcrumb"><a href="index.html">← Back to group home</a></p>
-
+    <p style="margin: 20px 0;">
+        <a href="./Assignment3/A3_dataset_proposal.pdf" target="_blank" rel="noopener" style="
+       display: inline-block;
+       padding: 12px 22px;
+       background: #2563eb;
+       color: #ffffff;
+       font-size: 16px;
+       font-weight: 700;
+       text-decoration: none;
+       border-radius: 8px;
+       box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+     ">
+          Dataset Proposal ↗
+        </a>
+      </p>
     <section class="hero" style="padding-top:32px;">
       <p class="eyebrow">Assignment 3</p>
       <h1 class="title">Multimodal Deep Learning</h1>
@@ -39,32 +53,186 @@
       </svg>
     </section>
     
-    <section class="assignment-people">
-      <h2 class="section-title">Instructor</h2>
-      <p class="assignment-detail">Lê Thành Sách</p>
-    </section>
+    <section id="course" class="assignment-people" aria-labelledby="course-details-title">
+        <h2 id="course-details-title" class="section-title">Course details</h2>
+        <dl class="kv-grid">
+          <div class="kv-item">
+            <dt>Course name</dt>
+            <dd>Deep Learning and Its Applications</dd>
+          </div>
+          <div class="kv-item">
+            <dt>Instructor</dt>
+            <dd><strong>Lê Thành Sách</strong></dd>
+          </div>
+          <div class="kv-item">
+            <dt>Course code</dt>
+            <dd class="mono">CO3133</dd>
+          </div>
+          <div class="kv-item">
+            <dt>Semester</dt>
+            <dd class="mono">261</dd>
+          </div>
+        </dl>
+      </section>
 
-    <section class="assignment-people">
-      <h2 class="section-title">Group members</h2>
-      <p class="assignment-detail">Hoàng Xuân Bách · Nguyễn Việt Hùng · Lê Nguyễn Gia Phúc</p>
-    </section>
+      <section id="group-members" class="assignment-people">
+        <h2 class="section-title">Group members</h2>
+        <div class="table-wrap">
+          <table id="table-1" class="members">
+            <caption class="table-caption">Table 1 · Group members and contributions</caption>
+            <thead>
+              <tr>
+                <th>Full name</th>
+                <th>Student ID</th>
+                <th>Main role / contribution</th>
+                <th>GitHub profile</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Hoàng Xuân Bách</td>
+                <td class="mono">2352082</td>
+                <td></td>
+                <td><a href="https://github.com/bachkhmt" target="_blank" rel="noopener">bachkhmt</a></td>
+              </tr>
+              <tr>
+                <td>Nguyễn Việt Hùng</td>
+                <td class="mono">2352424</td>
+                <td></td>
+                <td><a href="https://github.com/taro1026205" target="_blank" rel="noopener">taro1026205</a></td>
+              </tr>
+              <tr>
+                <td>Lê Nguyễn Gia Phúc</td>
+                <td class="mono">2352931</td>
+                <td></td>
+                <td><a href="https://github.com/shomin2155vn" target="_blank" rel="noopener">shomin2155vn</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
 
     
 
-    <section>
+    <section id="problem-statement">
       <h2 class="section-title">Problem statement</h2>
-      <div class="stub-note"></div>
+
+      <h3>Real-world motivation</h3>
+      <p>During natural disasters, people post large volumes of tweets with images that describe damage, casualties and relief needs. Humanitarian organizations cannot read this stream manually, so an automatic classifier can provide an initial humanitarian category for each post, helping responders prioritize reports about damaged infrastructure, affected people, or rescue and donation efforts. This report studies that categorization step using the humanitarian task of CrisisMMD. The task is limited to assigning one broad humanitarian category to an image–tweet pair; the available labels do not support estimating damage severity, locating incidents, or verifying whether a report is true.</p>
+      <p>Because each post combines a short text with an image, the problem is naturally multimodal: the text and the image can each carry evidence about the humanitarian category, and either modality alone may be ambiguous or uninformative. This report therefore compares image-only and text-only classifiers with two fusion models, feature concatenation and gated fusion, all built on frozen pretrained encoders and evaluated on the same leakage-filtered splits.</p>
+
+      <h3>Input</h3>
+      <p>Each raw input is one <em>image–tweet pair</em>: the English tweet text (a string that may contain user mentions, hashtags, retweet markers and shortened URLs) and one image attached to that tweet, with variable width and height. Each row also carries metadata (<code>event_name</code>, <code>tweet_id</code>, <code>image_id</code>) that is not used as a model input. Source images are mostly landscape, with a median size of 900 × 675 pixels and a median width-to-height ratio of 1.41.</p>
+      <ul>
+        <li><strong>Image.</strong> Each image is converted to RGB and corrected for its EXIF orientation. Its longer side is resized to 224 pixels with the aspect ratio preserved, and the result is centred on a black 224 × 224 canvas, so the full image content, including details near the borders, is kept. The same deterministic preprocessing is applied to all splits, without data augmentation. After ImageNet channel normalization, the image input is a floating-point tensor <code>x<sup>img</sup> &isin; ℝ<sup>3&times;224&times;224</sup></code> in channel-first order.</li>
+        <li><strong>Text.</strong> Each tweet is cleaned by repairing text-encoding errors and HTML entities, removing URLs, user mentions and leading retweet markers, stripping the <code>#</code> symbol while keeping hashtag words, and consolidating whitespace; numbers and negations are retained. Cleaning reduces the mean tweet length from 13.93 to 11.93 words and the median from 14 to 12 words. The cleaned text is tokenized with the <code>distilbert-base-uncased</code> tokenizer, with dynamic padding to the longest sequence in each batch and truncation at 64 tokens including special tokens, giving <code>x<sup>txt</sup> &isin; {0, …, |V| &minus; 1}<sup>L</sup></code> with <code>L &le; 64</code> and an accompanying attention mask.</li>
+      </ul>
+      <p>The model input is the pair <code>x = (x<sup>img</sup>, x<sup>txt</sup>)</code>; the image-only and text-only formulations use a single component of <code>x</code>.</p>
+
+      <h3>Output</h3>
+      <p>The classifier produces five logits, one for each humanitarian class in <a href="#table-4">Table 4</a>. A softmax converts these logits to a probability vector, and the class with the largest probability is returned as the prediction. The dataset stores labels as integers 0–4, corresponding to Affected individuals (0), Infrastructure and utility damage (1), Rescue, volunteering, or donation effort (2), Other relevant information (3) and Not humanitarian (4), matching the row order of <a href="#table-4">Table 4</a>.</p>
+
+      <h3>Prediction unit and mathematical formulation</h3>
+      <p>The prediction unit is the <em>image–tweet pair</em>, with exactly one humanitarian label shared by its text and its image. This is supervised, single-label, multiclass multimodal classification. For a training set <code>𝒟<sub>tr</sub> = {(x<sub>i</sub>, y<sub>i</sub>)}<sub>i=1</sub><sup>6002</sup></code>, where <code>y<sub>i</sub> &isin; {0, …, 4}</code>, the model computes logits <code>z<sub>&theta;</sub>(x<sub>i</sub>)</code> and</p>
+      <p style="text-align:center;"><code>p<sub>&theta;</sub>(y = k | x<sub>i</sub>) = exp(z<sub>&theta;,k</sub>(x<sub>i</sub>)) / &sum;<sub>j=0</sub><sup>4</sup> exp(z<sub>&theta;,j</sub>(x<sub>i</sub>)),&emsp; ŷ<sub>i</sub> = argmax<sub>k &isin; {0,…,4}</sub> p<sub>&theta;</sub>(y = k | x<sub>i</sub>).</code></p>
+      <p>The trainable parameters <code>&theta;</code> are learned by minimizing the unweighted cross-entropy over the 6,002 retained training pairs:</p>
+      <p style="text-align:center;"><code>&Lscr;(&theta;) = &minus;(1 / N<sub>tr</sub>) &sum;<sub>i=1</sub><sup>N<sub>tr</sub></sup> log p<sub>&theta;</sub>(y = y<sub>i</sub> | x<sub>i</sub>).</code></p>
+      <p>Checkpoints are selected on the validation split, and held-out performance is assessed primarily with test macro-F1, alongside accuracy, macro-precision, macro-recall and per-class metrics (see <a href="#methodology">Methodology</a>).</p>
+
+      <h3>Main difficulties</h3>
+      <ul class="pipeline-notes-list">
+        <li><strong>Noisy text.</strong> Tweets are short, informal and noisy: they contain hashtags, mentions, abbreviations, retweet prefixes and URLs, and the same text can accompany several different images.</li>
+        <li><strong>Heterogeneous images.</strong> Images range from photographs of damage to maps and forecast graphics, with variable quality and size; some forecast maps are nearly identical even when they show different advisories.</li>
+        <li><strong>Overlapping categories.</strong> A photo of volunteers clearing a collapsed house shows both infrastructure damage and a rescue effort, even though the pair carries one label.</li>
+        <li><strong>Class imbalance and event shift.</strong> Affected individuals forms about 1% of the training pairs, and content differs across the seven disaster events.</li>
+        <li><strong>Agreed-label subset.</strong> Only pairs on which the text and image annotations coincide are kept, which excludes the harder cases where the two modalities disagree.</li>
+      </ul>
     </section>
 
-    <section>
+    <section id="dataset-eda">
       <h2 class="section-title">Dataset description and EDA</h2>
+
+      <h3>Dataset description</h3>
+      <h4>Source, version and license</h4>
+      <p>This report uses the <code>humanitarian</code> configuration of the Hugging Face dataset <a href="https://huggingface.co/datasets/pranitchawla/crisismmd-mteb" target="_blank" rel="noopener"><code>pranitchawla/crisismmd-mteb</code></a>, pinned to revision <code>a935fda3cee8a5250746a8d1d6278214d615cc89</code> and stored as Parquet. The dataset is an image+text classification repackaging of CrisisMMD (Alam et al., 2018), built from a pinned snapshot of the official QCRI Hugging Face release and its agreed-label archive. It provides two configurations: <code>informative</code>, which separates content that is useful for humanitarian response from content that is not, and <code>humanitarian</code>, which assigns one of five humanitarian information categories. <a href="#table-2">Table 2</a> summarizes the configuration used here.</p>
+      <div class="table-wrap">
+        <table id="table-2" class="members">
+          <caption class="table-caption">Table 2 · CrisisMMD dataset overview and distribution sources</caption>
+          <thead>
+            <tr><th>Field</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Dataset</td><td><a href="https://huggingface.co/datasets/pranitchawla/crisismmd-mteb" target="_blank" rel="noopener"><code>pranitchawla/crisismmd-mteb</code></a>, configuration <code>humanitarian</code></td></tr>
+            <tr><td>Revision</td><td><code>a935fda3cee8a5250746a8d1d6278214d615cc89</code></td></tr>
+            <tr><td>Upstream source</td><td>Official <a href="https://huggingface.co/datasets/QCRI/CrisisMMD" target="_blank" rel="noopener">QCRI CrisisMMD release on Hugging Face</a>, revision <code>10a5626ba112ab9c50369c473a2062bcf205d708</code>; Alam et al. (2018), <a href="https://arxiv.org/abs/1805.00713" target="_blank" rel="noopener">arXiv:1805.00713</a></td></tr>
+            <tr><td>Split definition</td><td>Official <code>text_img_agreed_lab</code> splits; <code>dev</code> renamed to <code>validation</code></td></tr>
+            <tr><td>Size</td><td>8,079 image–tweet pairs in 5 classes from 7 disaster events</td></tr>
+            <tr><td>Format</td><td>Parquet, one row per image–tweet pair</td></tr>
+            <tr><td>License</td><td>CC BY-NC-SA 4.0, as declared by the official QCRI release</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Collection and labeling pipeline</h4>
+      <p>In CrisisMMD, the image and the text of each tweet were annotated independently. The <code>humanitarian</code> configuration retains only the rows that belong to the official <code>text_img_agreed_lab</code> splits, in which the independently assigned image and tweet labels are identical. This agreement requirement is stricter than the inter-annotator agreement of the underlying annotation. The original split membership is preserved, with <code>dev</code> renamed to <code>validation</code>, and the dataset builder verifies that no image ID or tweet ID crosses splits and that every included image decodes fully.</p>
+      <p>Each row is one image–tweet pair with six fields: <code>image</code>, <code>text</code>, <code>label</code>, <code>event_name</code>, <code>tweet_id</code> and <code>image_id</code>. A tweet with several attached images yields several rows that share the same <code>tweet_id</code> and text but differ in <code>image_id</code>. The <code>event_name</code> field identifies one of seven disasters: Hurricanes Harvey, Irma and Maria, the Mexico and Iraq–Iran earthquakes, the California wildfires, and the Sri Lanka floods. The five classes are affected individuals; infrastructure and utility damage; rescue, volunteering, or donation effort; other relevant information; and not humanitarian. A post can contain several kinds of humanitarian content, so a single class label simplifies it.</p>
+
+      <h4>Sample counts and annotation format</h4>
+      <p>The humanitarian configuration contains 8,079 image–tweet pairs. Every image decodes successfully and every tweet is non-empty before and after text cleaning. Each pair has one categorical label encoded as an integer in {0, …, 4}. The supplied annotations support single-label classification of the whole pair.</p>
+      <p><a href="#table-3">Table 3</a> gives the predefined partition sizes and their intended roles. The partitions are fixed by the benchmark, which keeps results comparable across studies. Split percentages are based on the 8,079 published pairs. The <em>Retained</em> column gives the counts after removing cross-split overlap and within-split duplicates in either modality, which removes 139 pairs (1.72%) and leaves 7,940 pairs. <a href="#table-4">Table 4</a> reports the counts by class.</p>
+      <div class="table-wrap">
+        <table id="table-3" class="members">
+          <caption class="table-caption">Table 3 · CrisisMMD humanitarian split sizes and their intended roles</caption>
+          <thead>
+            <tr><th>Split</th><th>Published</th><th>Share</th><th>Retained</th><th>Role</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Training</td><td class="mono">6,126</td><td class="mono">75.83%</td><td class="mono">6,002</td><td>Model fitting</td></tr>
+            <tr><td>Validation</td><td class="mono">998</td><td class="mono">12.35%</td><td class="mono">984</td><td>Model and checkpoint selection</td></tr>
+            <tr><td>Test</td><td class="mono">955</td><td class="mono">11.82%</td><td class="mono">954</td><td>Final test evaluation</td></tr>
+            <tr><td><strong>Total</strong></td><td class="mono"><strong>8,079</strong></td><td class="mono"><strong>100.00%</strong></td><td class="mono"><strong>7,940</strong></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table id="table-4" class="members">
+          <caption class="table-caption">Table 4 · CrisisMMD humanitarian class counts per split, before and after duplicate removal</caption>
+          <thead>
+            <tr><th rowspan="2">ID</th><th rowspan="2">Class</th><th colspan="4">Retained</th><th>Published</th></tr>
+            <tr><th>Train</th><th>Val.</th><th>Test</th><th>Total</th><th>Total</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">0</td><td>Affected individuals</td><td class="mono">71</td><td class="mono">9</td><td class="mono">9</td><td class="mono">89</td><td class="mono">89</td></tr>
+            <tr><td class="mono">1</td><td>Infrastructure and utility damage</td><td class="mono">601</td><td class="mono">80</td><td class="mono">81</td><td class="mono">762</td><td class="mono">773</td></tr>
+            <tr><td class="mono">2</td><td>Rescue, volunteering, or donation effort</td><td class="mono">901</td><td class="mono">148</td><td class="mono">125</td><td class="mono">1,174</td><td class="mono">1,187</td></tr>
+            <tr><td class="mono">3</td><td>Other relevant information</td><td class="mono">1,243</td><td class="mono">234</td><td class="mono">235</td><td class="mono">1,712</td><td class="mono">1,753</td></tr>
+            <tr><td class="mono">4</td><td>Not humanitarian</td><td class="mono">3,186</td><td class="mono">513</td><td class="mono">504</td><td class="mono">4,203</td><td class="mono">4,277</td></tr>
+            <tr><td></td><td><strong>Total</strong></td><td class="mono"><strong>6,002</strong></td><td class="mono"><strong>984</strong></td><td class="mono"><strong>954</strong></td><td class="mono"><strong>7,940</strong></td><td class="mono"><strong>8,079</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Storage size and memory footprint</h4>
+      <p>The dataset metadata report two sizes for the humanitarian configuration. The download size, i.e. the compressed Parquet files, is 860,962,496 bytes (about 861 MB), distributed over two training shards of about 352 MB and 314 MB, a validation file of about 101 MB, and a test file of about 94 MB. The dataset size, i.e. the uncompressed Arrow representation after loading, is 953,525,218 bytes (about 954 MB), of which 758.4 MB belong to the training split, 100.7 MB to the validation split, and 94.4 MB to the test split. In both forms, images are kept as encoded files, so almost all of the volume is image data, and a stored image–tweet pair takes about 107–118 KB on average.</p>
+      <p>After resizing and padding, each image contains 3 × 224 × 224 = 150,528 values. This requires 147 KiB in an 8-bit representation or 588 KiB as an FP32 tensor. Storing all 6,002 retained training images in FP32 would take about 3.37 GiB, and storing all 7,940 retained images would take about 4.45 GiB, whereas a tokenized tweet of at most 64 token IDs is negligible by comparison. Images are therefore decoded and transformed batch by batch: a feature-extraction batch of 32 images occupies about 18.4 MiB for the FP32 input tensor, before encoder activations. The pooled representations are compact, with 512 values per image and 768 values per tweet, so a training batch of 128 pairs of cached features occupies only 640 KiB in FP32, and the cached features of all 7,940 retained pairs fit in about 38.8 MiB of CPU memory.</p>
+
+      <h4 id="dataset-bias-and-limitations">Dataset bias and limitations</h4>
+      <ul class="pipeline-notes-list">
+        <li><strong>Class imbalance.</strong> <em>Not humanitarian</em> accounts for 53.09% of the published training pairs and 53.08% of the retained training pairs. It has about 45.8 times as many published training pairs as <em>affected individuals</em> (3,252 vs. 71), and about 44.9 times as many after duplicate removal (3,186 vs. 71). Predicting the majority class for every test pair would already give 52.77% accuracy on the published test split (504/955) and 52.83% on the retained test split (504/954). The validation and test splits contain only 9 <em>affected individuals</em> pairs each, so one additional correct prediction changes the recall of this class by about 11 percentage points. Accuracy is therefore dominated by the majority class, and class-averaged measures such as macro-F1 are more informative.</li>
+        <li><strong>Broad and overlapping categories.</strong> <em>Other relevant information</em> is a catch-all class, and damage, rescue and affected people often appear in the same post while carrying a single label.</li>
+        <li><strong>Agreed-label selection bias.</strong> Only pairs whose text and image labels coincide are kept, so the benchmark under-represents ambiguous posts and cases where one modality is uninformative, and results may overstate performance on the full tweet stream.</li>
+        <li><strong>Event and platform bias.</strong> All data come from English tweets about seven disaster events. Hurricanes Maria (2,228 pairs), Harvey (1,954) and Irma (1,848) together contribute 6,030 of the 8,079 pairs (74.6%), whereas the Sri Lanka floods (726), Mexico earthquake (585), California wildfires (511) and Iraq–Iran earthquake (227) contribute the remaining 25.4%. Models may learn event-specific vocabulary and visual cues that do not transfer to other disasters, regions, languages or platforms.</li>
+        <li><strong>Duplicates and cross-split overlap.</strong> Multi-image tweets repeat the same text across several rows, and reposted images reappear with new captions. Although no tweet ID or image ID is shared between splits, the predefined splits contain 2 cross-split record pairs with the same cleaned text, 54 with byte-identical images and 102 with visually confirmed near-duplicate images. Without removing these overlaps, results on the validation and test splits would partly measure memorization rather than generalization.</li>
+      </ul>
+
     <h3>Exploratory data analysis (EDA)</h3>
     <h4>Data integrity and splitting</h4>
     <p>All 8,079 source images decoded, and every tweet was non-empty before and after cleaning. We kept the original split of each retained record without random or stratified repartitioning.</p>
     <h4>Class distribution</h4>
     <div class="mandatory-table-wrap" role="region" aria-label="Original class counts by partition" tabindex="0">
       <table class="members">
-        <caption style="text-align:left; padding:12px 16px;">Table 3 · Original class counts by partition</caption>
+        <caption style="text-align:left; padding:12px 16px;">Table 4a · Original class counts by partition</caption>
         <thead>
           <tr><th scope="col">Class</th><th scope="col">Train</th><th scope="col">Validation</th><th scope="col">Test</th><th scope="col">Total</th></tr>
         </thead>
@@ -85,7 +253,7 @@
     </figure>
     <div class="mandatory-table-wrap" role="region" aria-label="Final class counts by partition" tabindex="0">
       <table class="members">
-        <caption style="text-align:left; padding:12px 16px;">Table 4 · Final class counts by partition</caption>
+        <caption style="text-align:left; padding:12px 16px;">Table 4b · Final class counts by partition</caption>
         <thead>
           <tr><th scope="col">Class</th><th scope="col">Train</th><th scope="col">Validation</th><th scope="col">Test</th><th scope="col">Total</th></tr>
         </thead>
@@ -229,20 +397,546 @@
     <p>Frozen features, not decoded images or token IDs, are loaded during training. Datatype, modality and batch shapes matter when interpreting the measured head timing.</p>
     </section>
 
-    <section>
-      <h2 class="section-title">Methodology</h2>
-      <div class="stub-note"></div>
-    </section>
+    <section id="methodology">
+        <h2 class="section-title">Methodology</h2>
 
-    <section>
-      <h2 class="section-title">Experimental setup</h2>
-      <div class="stub-note"></div>
-    </section>
+        <!-- <h3
+          style="
+              font-family: var(--font-display);
+              font-size: 26px;
+              font-weight: bold;
+              margin: 0 0 14px;
+              color: var(--ink);
+            "
+        >
+          Pipeline overview
+        </h3>
+        <figure id="figure-8" style="margin: 20px 0 28px; text-align: center;">
+          <img
+            src="Assignment2/03_methodology/pipe_ass2.png"
+            alt="Food-11 classification pipeline arranged in four rows of three steps, from raw data and deduplication to training, checkpoint selection, test evaluation, and aggregation across three seeds"
+            loading="lazy"
+            style="display: block; width: 100%; max-width: 1000px; height: auto; margin: 0 auto;"
+          >
 
-    <section>
-      <h2 class="section-title">Results</h2>
-      <div class="stub-note"></div>
-    </section>
+          <figcaption>Figure 8 · Food-11 training and evaluation pipeline</figcaption>
+        </figure> -->
+
+        <h3 id="baseline-main-methods" style="font-family: var(--font-display); font-size: 26px; font-weight: bold; margin: 36px 0 18px; color: var(--ink);">Baseline and main methods</h3>
+        <p>We classify each CrisisMMD-MTEB image–tweet pair into one of five humanitarian categories. The four configurations use the same leakage-filtered partitions: 6,002 training, 984 validation and 954 test pairs. ResNet-18 (<code>IMAGENET1K_V1</code>) and <code>distilbert/distilbert-base-uncased</code> serve as frozen encoders. Both stay in evaluation mode; their train/validation features are extracted once and reused across the applicable runs.</p>
+        <p>RGB → EXIF orientation correction → longest-side resize to 224 → centered black padding to 224 × 224 → ImageNet normalization. Tweets are cleaned by repairing encoding and HTML entities, removing leading retweet prefixes, URLs and mentions, preserving hashtag words, and consolidating whitespace. Tokenization uses dynamic batch padding and truncation at 64 tokens. The attention mask is used by DistilBERT and by mean pooling over non-padding final hidden states, including special tokens.</p>
+        <div class="mandatory-table-wrap">
+          <table id="table-10" class="mandatory-models-table">
+            <caption class="table-caption">Table 10 · CrisisMMD Humanitarian model configurations</caption>
+            <thead><tr>
+              <th scope="col">Configuration</th><th scope="col">Architecture</th>
+              <th scope="col">Input representation</th><th scope="col">Loss and metrics</th>
+              <th scope="col">Role and scope</th><th scope="col">Total / trainable parameters</th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <th scope="row">Image-only</th>
+                <td>Frozen ResNet-18 → global average pooling (512) → Linear(512, 256) → ReLU → Dropout(0.3) → Linear(256, 5).</td>
+                <td>Image tensor B × 3 × 224 × 224; cached encoder features B × 512.</td>
+                <td>Unweighted multiclass cross-entropy on five logits. Primary metric: macro-F1. Secondary metrics: accuracy, macro-precision, macro-recall, per-class metrics and compute cost.</td>
+                <td>Measures classification from visual evidence. Its encoder representation stays fixed during task training.</td>
+                <td>11,309,125 / 132,613</td>
+              </tr>
+              <tr>
+                <th scope="row">Text-only</th>
+                <td>Frozen DistilBERT → masked mean pooling (768) → Linear(768, 256) → ReLU → Dropout(0.3) → Linear(256, 5).</td>
+                <td>Token IDs and attention mask B × L, L ≤ 64; cached pooled features B × 768.</td>
+                <td>Unweighted multiclass cross-entropy on five logits. Primary metric: macro-F1. Secondary metrics: accuracy, macro-precision, macro-recall, per-class metrics and compute cost.</td>
+                <td>Measures classification from tweet content. Maximum sequence length is 64 tokens, including special tokens.</td>
+                <td>66,561,029 / 198,149</td>
+              </tr>
+              <tr>
+                <th scope="row">Concatenation fusion</th>
+                <td>Image Linear(512, 256) + ReLU; text Linear(768, 256) + ReLU. Concatenate the two projected vectors (512) → Dropout(0.3) → Linear(512, 5).</td>
+                <td>Aligned image and cleaned tweet from the same retained pair; cached vectors B × 512 and B × 768.</td>
+                <td>Unweighted multiclass cross-entropy on five logits. Primary metric: macro-F1. Secondary metrics: accuracy, macro-precision, macro-recall, per-class metrics and compute cost.</td>
+                <td>Simple feature-level fusion baseline; the classifier learns from both projected vectors.</td>
+                <td>77,870,149 / 330,757</td>
+              </tr>
+              <tr>
+                <th scope="row">Gated fusion</th>
+                <td>Same two 256-dimensional projections. Gate g = sigmoid(Linear(512, 256)([v; t])). Combine h = g ⊙ v + (1 − g) ⊙ t (256) → Dropout(0.3) → Linear(256, 5).</td>
+                <td>Aligned image and cleaned tweet; projected vectors v and t each have shape B × 256.</td>
+                <td>Unweighted multiclass cross-entropy on five logits. Primary metric: macro-F1. Secondary metrics: accuracy, macro-precision, macro-recall, per-class metrics and compute cost.</td>
+                <td>Learns feature-wise, input-dependent modality weights. Adds gate capacity; improvement is evaluated against concatenation.</td>
+                <td>78,000,197 / 460,805</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The encoders supply shared cached features. Each configuration trains its own projection and classification layers, with the gate trained in gated fusion. Fusion operates on pooled feature vectors before classification.</p>
+
+        <h3 id="training-hyperparameters" style="font-family: var(--font-display); font-size: 24px; font-weight: bold; margin: 36px 0 14px; color: var(--ink);">Training and optimization hyperparameters</h3>
+        <div class="mandatory-table-wrap">
+          <table id="table-11" class="mandatory-models-table">
+            <caption class="table-caption">Table 11 · Settings used for all four frozen-encoder configurations</caption>
+            <thead><tr><th scope="col">Hyperparameter / component</th><th scope="col">Specification / value</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Optimizer</th><td>AdamW, learning rate 10<sup>−3</sup>, weight decay 0.01, β₁ = 0.9, β₂ = 0.999 and ε = 10<sup>−8</sup>.</td></tr>
+              <tr><th scope="row">Loss</th><td>Unweighted <code>nn.CrossEntropyLoss</code></td></tr>
+              <tr><th scope="row">Encoder policy</th><td>ResNet-18 and DistilBERT parameters are frozen. Both encoders run in evaluation mode during extraction, keeping BatchNorm statistics fixed and encoder dropout inactive.</td></tr>
+              <tr><th scope="row">Trainable layers</th><td>Linear projections to 256 dimensions with ReLU; dropout 0.3 before the five-class linear classifier; an additional Linear(512, 256) and sigmoid gate for gated fusion.</td></tr>
+              <tr><th scope="row">Feature extraction</th><td>Batch size 32. Cache image (512-dimensional) and text (768-dimensional) features in CPU memory. Test features are extracted after all training runs finish.</td></tr>
+              <tr><th scope="row">Batch size</th><td>Batch size 128, <code>num_workers=0</code>. Training pairs are shuffled; validation and test retain their manifest order.</td></tr>
+              <tr><th scope="row">Training budget and scheduler</th><td>Exactly 50 epochs per configuration, with a constant learning rate and no early stopping.</td></tr>
+              <tr><th scope="row">Image preprocessing</th><td>RGB → EXIF orientation correction → longest-side resize to 224 → centered black padding to 224 × 224 → ImageNet normalization. Mean RGB = (0.485, 0.456, 0.406); standard deviation = (0.229, 0.224, 0.225). Deterministic preprocessing is used across splits.</td></tr>
+              <tr><th scope="row">Text preprocessing</th><td>Cleaned tweets are tokenized by the DistilBERT uncased tokenizer, with dynamic padding and a 64-token cap. Masked mean pooling creates one vector per tweet.</td></tr>
+              <tr><th scope="row">Initialization and seed</th><td>Pretrained encoders and freshly initialized head layers. Python, NumPy and PyTorch RNGs are seeded with 42 before each configuration. This report contains one training run per configuration.</td></tr>
+              <tr><th scope="row">Checkpoint selection</th><td>Highest validation macro-F1 across all 50 epochs. A strict improvement is required, retaining the earliest epoch on ties. <code>best.pt</code> is restored for test evaluation; <code>last.pt</code> records epoch 50.</td></tr>
+              <tr><th scope="row">Data and version</th><td><code>pranitchawla/crisismmd-mteb</code>, <code>humanitarian</code>, revision <code>a935fda3cee8a5250746a8d1d6278214d615cc89</code>. The same 6,002 / 984 / 954 retained train / validation / test pairs are used by all configurations.</td></tr>
+              <tr><th scope="row">Recorded hardware and software</th><td>NVIDIA Tesla T4, PyTorch 2.14.1+cu130, TorchVision 0.29.1+cu130, Transformers 5.22.1, scikit-learn 1.6.1 and CUDA build 13.0.</td></tr>
+              <tr><th scope="row">Numerical precision</th><td>FP32 for feature extraction and head training.</td></tr>
+              <tr><th scope="row">Timing scope</th><td>Epoch timings cover cached-feature loading, device transfer, head forward/backward, AdamW updates and metric computation. Validation is measured separately. Encoder extraction and checkpoint/history writes are reported separately. Test head timing includes transfers and forward over cached test features.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="controlled-comparisons" style="font-family: var(--font-display); font-size: 24px; font-weight: bold; margin: 36px 0 14px; color: var(--ink);">Experimental design &amp; controlled comparisons</h3>
+        <p>The completed experiment compares modality availability and fusion design under a fixed 50-epoch budget. All runs use seed 42, identical retained splits, the same pretrained feature representations, AdamW settings and validation-based checkpoint rule. Test metrics are computed after checkpoint selection.</p>
+        <div class="mandatory-table-wrap">
+          <table id="table-12" class="mandatory-models-table">
+            <caption class="table-caption">Table 12 · Completed comparisons and their scope</caption>
+            <thead><tr>
+              <th scope="col">Study</th><th scope="col">Configurations</th>
+              <th scope="col">Question</th><th scope="col">Changed factors</th>
+              <th scope="col">Fixed factors</th><th scope="col">Observed outcome and interpretation</th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <th scope="row">Unimodal comparison</th><td>Image-only vs. text-only</td>
+                <td>How much predictive information does each modality provide under its selected pretrained representation?</td>
+                <td>Input modality, encoder, input feature dimension and projection parameter count.</td>
+                <td>Labels, retained splits, 256-dimensional projected features, dropout, classifier output size, optimizer, seed, budget and checkpoint rule.</td>
+                <td>Text-only test macro-F1 is 68.84%, compared with 59.38% for image-only. This compares the complete encoder–head configurations; the encoders and their pretraining differ.</td>
+              </tr>
+              <tr>
+                <th scope="row">Adding both modalities</th><td>Image-only and text-only vs. concatenation fusion</td>
+                <td>Does feature concatenation improve over either unimodal baseline?</td>
+                <td>Availability of both modalities, two projection branches and the classifier input width (512 for concatenation).</td>
+                <td>Same cached encoder outputs for each retained pair, labels, splits, projection width per modality, dropout, training settings and checkpoint rule.</td>
+                <td>Concatenation reaches 75.39% test macro-F1, 6.55 percentage points above text-only and 16.01 points above image-only. It has more trainable parameters than either unimodal baseline.</td>
+              </tr>
+              <tr>
+                <th scope="row">Fusion design</th><td>Concatenation vs. gated fusion</td>
+                <td>Does an input-dependent feature-wise gate improve the primary metric?</td>
+                <td>Fusion operation, trainable gate, final classifier width (256 for gated fusion) and parameter count.</td>
+                <td>Both modalities, frozen encoder outputs, 256-dimensional projections, data, dropout, optimizer, seed, 50 epochs and checkpoint selection.</td>
+                <td>Gated fusion has 72.07% test macro-F1, 3.32 points below concatenation, while accuracy is 84.17% vs. 83.86%. The gated design adds 130,048 trainable parameters overall; this comparison also changes capacity.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="results">
+        <link rel="stylesheet" href="Assignment2/report-assets/results.css">
+        <h2 class="section-title">Results</h2>
+        <!-- <p>The three models use the same 2,770 cleaned Food-11 test images. Results are mean ± sample standard deviation across training seeds 42, 43 and 44. Each run completes 25 epochs and restores the checkpoint with the highest validation Macro-F1, with lower validation cross-entropy breaking ties.</p>
+        <p>Validation uses unaugmented images and the weights at the end of each epoch. In each per-class table, bold and underlined values mark the highest and lowest means in each column. In the confusion matrices, rows are true classes and columns are predicted classes. The row-normalized diagonal gives class recall. Prediction examples use each model’s selected checkpoint for seed 42. Difficult-but-correct examples have small gaps between their two highest softmax scores.</p>
+        <h3 class="section-title">Training Behaviors</h3>
+        <details class="report-model" id="method-simplecnn" open>
+          <summary>SimpleCNN</summary>
+          <div class="report-model-content">
+              
+
+            <p>Training and validation performance remain relatively low and track each other closely. This pattern suggests incomplete fitting within the 25-epoch budget. Training loss is still improving late in training, and two seeds select the final epoch. The runs leave open how much of the remaining limitation comes from model capacity, optimization, or training duration. The selected checkpoints are at epochs 22, 25, and 25 for seeds 42, 43, and 44, respectively.</p>
+            <figure id="figure-9" class="figure-card report-curve">
+              <img src="Assignment2/report-assets/simplecnn-curves.webp" alt="SimpleCNN training and validation loss, accuracy, and Macro-F1 across seeds 42 to 44" width="1230" height="1454" loading="lazy" decoding="async">
+              <figcaption class="figure-caption">Figure 9 · Training and validation loss, accuracy, and Macro-F1. Markers identify the selected checkpoints.</figcaption>
+            </figure>
+        </details>
+
+        <details class="report-model" id="method-frozen" open>
+          <summary>ResNet-18 frozen</summary>
+          <div class="report-model-content">
+            <p>Validation performance is broadly stable in the later epochs, suggesting limited additional gains from head-only training under the current protocol. The selected epochs for seeds 42, 43 and 44 are 22, 25 and 22, respectively.</p>
+            <figure id="figure-10" class="figure-card report-curve">
+              <img src="Assignment2/report-assets/frozen-curves.webp" alt="ResNet-18 frozen training and validation loss, accuracy, and Macro-F1 across seeds 42 to 44" width="1230" height="1454" loading="lazy" decoding="async">
+              <figcaption class="figure-caption">Figure 10 · Training and validation loss, accuracy, and Macro-F1. Markers identify the selected checkpoints.</figcaption>
+            </figure>
+        </details>
+        <details class="report-model" id="method-full" open>
+          <summary>ResNet-18 full fine-tuning</summary>
+          <div class="report-model-content">
+            <p>After its early minimum, validation loss broadly plateaus or rises while training loss continues to fall. This persistent gap is consistent with overfitting later in training, despite strong validation performance. The selected epochs for seeds 42, 43 and 44 are 14, 19 and 17, respectively.</p>
+            <figure id="figure-11" class="figure-card report-curve">
+              <img src="Assignment2/report-assets/full-curves.webp" alt="ResNet-18 full fine-tuning training and validation loss, accuracy, and Macro-F1 across seeds 42 to 44" width="1230" height="1454" loading="lazy" decoding="async">
+              <figcaption class="figure-caption">Figure 11 · Training and validation loss, accuracy, and Macro-F1. Markers identify the selected checkpoints.</figcaption>
+            </figure>
+        </details> -->
+
+        <h3 id="quantitative-results">Quantitative Results</h3>
+        <p>All four configurations completed 50 epochs with seed 42 and were evaluated on the same 954 retained test pairs. Their checkpoints were selected by validation macro-F1. Tables below report the completed frozen-encoder runs.</p>
+        <div class="mandatory-table-wrap">
+          <table id="table-13" class="mandatory-models-table report-table">
+            <caption class="table-caption">Table 13 · CrisisMMD Humanitarian test performance and measured cached-head cost (seed 42)</caption>
+            <thead><tr>
+              <th scope="col">Configuration</th><th scope="col">Total params</th><th scope="col">Trainable params</th>
+              <th scope="col">Test Acc (%)</th><th scope="col">Macro-Prec (%)</th><th scope="col">Macro-Rec (%)</th><th scope="col">Macro-F1 (%)</th>
+              <th scope="col">Test CE loss</th><th scope="col">Cached-head test (ms/pair)</th><th scope="col">Train + val, 50 epochs (s)</th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <th scope="row">Image-only</th>
+                <td>11,309,125</td><td>132,613</td>
+                <td>75.47</td><td>59.39</td><td>59.77</td><td>59.38</td>
+                <td>0.73423</td><td>0.01134</td><td>8.24686</td>
+              </tr>
+              <tr>
+                <th scope="row">Text-only</th>
+                <td>66,561,029</td><td>198,149</td>
+                <td>77.36</td><td>71.05</td><td>67.07</td><td>68.84</td>
+                <td>0.64720</td><td>0.01190</td><td>7.27581</td>
+              </tr>
+              <tr>
+                <th scope="row">Concatenation fusion</th>
+                <td>77,870,149</td><td>330,757</td>
+                <td>83.86</td><td><strong>75.24</strong></td><td><strong>75.63</strong></td><td><strong>75.39</strong></td>
+                <td><strong>0.62392</strong></td><td>0.01883</td><td>9.85233</td>
+              </tr>
+              <tr>
+                <th scope="row">Gated fusion</th>
+                <td>78,000,197</td><td>460,805</td>
+                <td><strong>84.17</strong></td><td>72.24</td><td>72.42</td><td>72.07</td>
+                <td>1.10118</td><td>0.01553</td><td>11.09386</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Bold values mark the highest predictive scores and lowest cross-entropy. Head timing is the elapsed test-head pass divided by 954 pairs, using cached features and batch size 128. Encoder extraction is measured separately. The training column sums 50 training and validation epochs, excluding extraction and checkpoint/history writes.</p>
+        <p><strong>Concatenation fusion achieves the highest test macro-F1 (75.39%).</strong> It improves over text-only by 6.55 percentage points and image-only by 16.01 points. Gated fusion achieves the highest accuracy (84.17%), 0.32 points above concatenation, but its macro-F1 is 3.32 points lower and its cross-entropy is higher (1.10118 vs. 0.62392). The gated configuration therefore provides no improvement on the primary metric in this run.</p>
+        <div class="mandatory-table-wrap">
+          <table id="table-14" class="mandatory-models-table report-table">
+            <caption class="table-caption">Table 14 · Completed training and validation-based checkpoint selection, seed 42</caption>
+            <thead><tr>
+              <th scope="col">Configuration</th><th scope="col">Epochs completed</th><th scope="col">Selected epoch</th>
+              <th scope="col">Selected val. Macro-F1 (%)</th><th scope="col">Final val. Macro-F1 (%)</th>
+            </tr></thead>
+            <tbody>
+              <tr><th scope="row">Image-only</th><td>50</td><td>41</td><td>59.93</td><td>56.61</td></tr>
+              <tr><th scope="row">Text-only</th><td>50</td><td>35</td><td>76.48</td><td>74.34</td></tr>
+              <tr><th scope="row">Concatenation fusion</th><td>50</td><td>49</td><td>84.54</td><td>80.20</td></tr>
+              <tr><th scope="row">Gated fusion</th><td>50</td><td>44</td><td>84.20</td><td>81.43</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Checkpoint selection retained epochs 41, 35, 49 and 44 for image-only, text-only, concatenation and gated fusion, respectively. Every run continued through epoch 50. Equal validation macro-F1 retained the earliest checkpoint.</p>
+
+        <!-- <h3 class="section-title" id="per-class-results">
+          Per-class results and confusion matrices
+        </h3>
+
+        <details class="report-model" id="metrics-simplecnn" open>
+          <summary>SimpleCNN</summary>
+          <div class="report-model-content">
+            <p>Per-class metrics and test confusion matrices.</p>
+
+            <div class="mandatory-table-wrap">
+              <table id="table-15" class="mandatory-models-table report-table">
+                <caption class="table-caption">Table 15 · SimpleCNN per-class test metrics</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Class</th>
+                    <th scope="col">One-vs-rest Acc (%)</th>
+                    <th scope="col">Precision (%)</th>
+                    <th scope="col">Recall (%)</th>
+                    <th scope="col">F1 (%)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Bread</th><td>89.64 &plusmn; 2.19</td><td>48.92 &plusmn; 8.70</td><td>47.51 &plusmn; 11.44</td><td>46.87 &plusmn; 4.00</td></tr>
+                  <tr><th scope="row">Dairy product</th><td>95.38 &plusmn; 0.07</td><td>76.47 &plusmn; 3.09</td><td><u>18.82 &plusmn; 2.75</u></td><td><u>30.10 &plusmn; 3.44</u></td></tr>
+                  <tr><th scope="row">Dessert</th><td><u>83.25 &plusmn; 1.52</u></td><td><u>48.39 &plusmn; 3.52</u></td><td>66.67 &plusmn; 6.43</td><td>55.83 &plusmn; 0.99</td></tr>
+                  <tr><th scope="row">Egg</th><td>90.29 &plusmn; 0.58</td><td>61.41 &plusmn; 4.42</td><td>50.46 &plusmn; 3.70</td><td>55.22 &plusmn; 1.43</td></tr>
+                  <tr><th scope="row">Fried food</th><td>92.07 &plusmn; 1.39</td><td>51.22 &plusmn; 6.90</td><td>64.71 &plusmn; 5.56</td><td>56.74 &plusmn; 2.42</td></tr>
+                  <tr><th scope="row">Meat</th><td>92.77 &plusmn; 0.33</td><td>74.98 &plusmn; 8.61</td><td>59.61 &plusmn; 15.22</td><td>64.87 &plusmn; 7.50</td></tr>
+                  <tr><th scope="row">Noodles/Pasta</th><td>95.85 &plusmn; 0.85</td><td>62.09 &plusmn; 9.56</td><td>61.68 &plusmn; 3.49</td><td>61.44 &plusmn; 3.66</td></tr>
+                  <tr><th scope="row">Rice</th><td>96.57 &plusmn; 0.66</td><td>50.42 &plusmn; 15.44</td><td>39.63 &plusmn; 6.70</td><td>43.00 &plusmn; 2.99</td></tr>
+                  <tr><th scope="row">Seafood</th><td>94.33 &plusmn; 0.32</td><td>65.91 &plusmn; 10.97</td><td>54.52 &plusmn; 14.53</td><td>57.81 &plusmn; 5.87</td></tr>
+                  <tr><th scope="row">Soup</th><td>92.80 &plusmn; 1.58</td><td>75.20 &plusmn; 9.87</td><td>74.57 &plusmn; 5.36</td><td>74.37 &plusmn; 2.88</td></tr>
+                  <tr><th scope="row">Vegetable/Fruit</th><td><b>97.85 &plusmn; 0.30</b></td><td><b>83.26 &plusmn; 3.21</b></td><td><b>91.36 &plusmn; 0.45</b></td><td><b>87.10 &plusmn; 1.55</b></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <figure id="figure-12" class="figure-card">
+              <a href="Assignment2/report-assets/simplecnn-confusion-counts.webp"
+                target="_blank" rel="noopener"
+                aria-label="Open full-size SimpleCNN confusion counts">
+                <img src="Assignment2/report-assets/simplecnn-confusion-counts.webp"
+                  alt="SimpleCNN test confusion matrix showing counts across seeds 42, 43, and 44"
+                  loading="lazy" decoding="async">
+              </a>
+              <figcaption class="figure-caption">
+                Figure 12 · SimpleCNN confusion matrix
+              </figcaption>
+            </figure>
+
+            <figure id="figure-13" class="figure-card">
+              <a href="Assignment2/report-assets/simplecnn-confusion-normalized.webp"
+                target="_blank" rel="noopener"
+                aria-label="Open full-size SimpleCNN normalized confusion matrix">
+                <img src="Assignment2/report-assets/simplecnn-confusion-normalized.webp"
+                  alt="SimpleCNN row-normalized test confusion matrix"
+                  loading="lazy" decoding="async">
+              </a>
+              <figcaption class="figure-caption">
+                Figure 13 · SimpleCNN row-normalized confusion matrix. 
+              </figcaption>
+            </figure>
+          </div>
+        </details>
+
+        <details class="report-model" id="metrics-resnet18-frozen" open>
+          <summary>ResNet-18 (frozen)</summary>
+          <div class="report-model-content">
+            <p>Per-class metrics and test confusion matrices.</p>
+
+            <div class="mandatory-table-wrap">
+              <table id="table-16" class="mandatory-models-table report-table">
+                <caption class="table-caption">Table 16 · Frozen ResNet-18 per-class test metrics</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Class</th>
+                    <th scope="col">One-vs-rest Acc (%)</th>
+                    <th scope="col">Precision (%)</th>
+                    <th scope="col">Recall (%)</th>
+                    <th scope="col">F1 (%)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Bread</th><td>95.28 &plusmn; 0.15</td><td><u>75.66 &plusmn; 2.39</u></td><td>75.75 &plusmn; 2.45</td><td>75.65 &plusmn; 0.24</td></tr>
+                  <tr><th scope="row">Dairy product</th><td>97.57 &plusmn; 0.09</td><td>81.64 &plusmn; 2.73</td><td><u>70.07 &plusmn; 1.80</u></td><td><u>75.37 &plusmn; 0.41</u></td></tr>
+                  <tr><th scope="row">Dessert</th><td><u>93.39 &plusmn; 0.06</u></td><td>80.12 &plusmn; 0.93</td><td>77.73 &plusmn; 2.02</td><td>78.89 &plusmn; 0.58</td></tr>
+                  <tr><th scope="row">Egg</th><td>95.09 &plusmn; 0.10</td><td>79.90 &plusmn; 1.12</td><td>78.42 &plusmn; 2.19</td><td>79.13 &plusmn; 0.70</td></tr>
+                  <tr><th scope="row">Fried food</th><td>97.20 &plusmn; 0.15</td><td>82.07 &plusmn; 2.25</td><td>83.11 &plusmn; 2.23</td><td>82.55 &plusmn; 0.75</td></tr>
+                  <tr><th scope="row">Meat</th><td>96.79 &plusmn; 0.23</td><td>83.56 &plusmn; 1.90</td><td>90.03 &plusmn; 0.62</td><td>86.66 &plusmn; 0.74</td></tr>
+                  <tr><th scope="row">Noodles/Pasta</th><td><b>99.70 &plusmn; 0.02</b></td><td><b>96.64 &plusmn; 0.01</b></td><td><b>97.73 &plusmn; 0.39</b></td><td><b>97.18 &plusmn; 0.20</b></td></tr>
+                  <tr><th scope="row">Rice</th><td>99.49 &plusmn; 0.04</td><td>90.43 &plusmn; 0.92</td><td>94.44 &plusmn; 1.11</td><td>92.39 &plusmn; 0.55</td></tr>
+                  <tr><th scope="row">Seafood</th><td>97.45 &plusmn; 0.13</td><td>82.41 &plusmn; 1.77</td><td>82.92 &plusmn; 0.57</td><td>82.66 &plusmn; 0.63</td></tr>
+                  <tr><th scope="row">Soup</th><td>98.33 &plusmn; 0.08</td><td>92.90 &plusmn; 0.82</td><td>95.23 &plusmn; 0.66</td><td>94.04 &plusmn; 0.28</td></tr>
+                  <tr><th scope="row">Vegetable/Fruit</th><td>98.95 &plusmn; 0.06</td><td>94.59 &plusmn; 1.47</td><td>92.12 &plusmn; 1.84</td><td>93.32 &plusmn; 0.45</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <figure id="figure-14" class="figure-card">
+              <a href="Assignment2/report-assets/frozen-confusion-counts.webp"
+                target="_blank" rel="noopener"
+                aria-label="Open full-size frozen ResNet-18 confusion counts">
+                <img src="Assignment2/report-assets/frozen-confusion-counts.webp"
+                  alt="Frozen ResNet-18 test confusion matrix showing counts across seeds 42, 43, and 44"
+                  loading="lazy" decoding="async">
+              </a>
+              <figcaption class="figure-caption">
+                Figure 14 · Frozen ResNet-18 confusion matrix. 
+              </figcaption>
+            </figure>
+
+            <figure id="figure-15" class="figure-card">
+              <a href="Assignment2/report-assets/frozen-confusion-normalized.webp"
+                target="_blank" rel="noopener"
+                aria-label="Open full-size frozen ResNet-18 normalized confusion matrix">
+                <img src="Assignment2/report-assets/frozen-confusion-normalized.webp"
+                  alt="Frozen ResNet-18 row-normalized test confusion matrix"
+                  loading="lazy" decoding="async">
+              </a>
+              <figcaption class="figure-caption">
+                Figure 15 · Frozen ResNet-18 row-normalized confusion matrix. 
+              </figcaption>
+            </figure>
+          </div>
+        </details>
+
+        <details class="report-model" id="metrics-resnet18-full" open>
+          <summary>ResNet-18 (full fine-tuning)</summary>
+          <div class="report-model-content">
+            <p>Per-class metrics and test confusion matrices.</p>
+
+            <div class="mandatory-table-wrap">
+              <table id="table-17" class="mandatory-models-table report-table">
+                <caption class="table-caption">Table 17 · Fully fine-tuned ResNet-18 per-class test metrics</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Class</th>
+                    <th scope="col">One-vs-rest Acc (%)</th>
+                    <th scope="col">Precision (%)</th>
+                    <th scope="col">Recall (%)</th>
+                    <th scope="col">F1 (%)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Bread</th><td>97.36 &plusmn; 0.23</td><td>87.37 &plusmn; 1.13</td><td>85.07 &plusmn; 2.33</td><td>86.19 &plusmn; 1.30</td></tr>
+                  <tr><th scope="row">Dairy product</th><td>98.30 &plusmn; 0.07</td><td><u>86.59 &plusmn; 0.36</u></td><td><u>80.50 &plusmn; 1.42</u></td><td><u>83.43 &plusmn; 0.83</u></td></tr>
+                  <tr><th scope="row">Dessert</th><td><u>96.04 &plusmn; 0.12</u></td><td>87.51 &plusmn; 0.69</td><td>87.58 &plusmn; 0.47</td><td>87.54 &plusmn; 0.33</td></tr>
+                  <tr><th scope="row">Egg</th><td>97.91 &plusmn; 0.25</td><td>91.14 &plusmn; 2.11</td><td>91.29 &plusmn; 0.46</td><td>91.20 &plusmn; 0.96</td></tr>
+                  <tr><th scope="row">Fried food</th><td>98.23 &plusmn; 0.07</td><td>88.63 &plusmn; 0.66</td><td>89.29 &plusmn; 1.71</td><td>88.95 &plusmn; 0.58</td></tr>
+                  <tr><th scope="row">Meat</th><td>97.79 &plusmn; 0.24</td><td>89.47 &plusmn; 1.29</td><td>91.69 &plusmn; 0.72</td><td>90.57 &plusmn; 0.99</td></tr>
+                  <tr><th scope="row">Noodles/Pasta</th><td><b>99.89 &plusmn; 0.04</b></td><td><b>99.10 &plusmn; 0.78</b></td><td>98.87 &plusmn; 0.39</td><td><b>98.98 &plusmn; 0.34</b></td></tr>
+                  <tr><th scope="row">Rice</th><td>99.72 &plusmn; 0.02</td><td>93.03 &plusmn; 0.56</td><td><b>98.89 &plusmn; 0.00</b></td><td>95.87 &plusmn; 0.30</td></tr>
+                  <tr><th scope="row">Seafood</th><td>98.68 &plusmn; 0.08</td><td>90.71 &plusmn; 0.73</td><td>91.30 &plusmn; 1.14</td><td>91.00 &plusmn; 0.54</td></tr>
+                  <tr><th scope="row">Soup</th><td>99.23 &plusmn; 0.08</td><td>97.30 &plusmn; 0.15</td><td>97.14 &plusmn; 0.52</td><td>97.22 &plusmn; 0.28</td></tr>
+                  <tr><th scope="row">Vegetable/Fruit</th><td>99.59 &plusmn; 0.06</td><td>97.28 &plusmn; 0.45</td><td>97.58 &plusmn; 0.26</td><td>97.43 &plusmn; 0.34</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <figure id="figure-16" class="figure-card">
+              <a href="Assignment2/report-assets/full-confusion-counts.webp"
+                target="_blank" rel="noopener"
+                aria-label="Open full-size fully fine-tuned ResNet-18 confusion counts">
+                <img src="Assignment2/report-assets/full-confusion-counts.webp"
+                  alt="Fully fine-tuned ResNet-18 test confusion matrix showing counts across seeds 42, 43, and 44"
+                  loading="lazy" decoding="async">
+              </a>
+              <figcaption class="figure-caption">
+                Figure 16 · Fully fine-tuned ResNet-18 confusion matrix. 
+              </figcaption>
+            </figure>
+
+            <figure id="figure-17" class="figure-card">
+              <a href="Assignment2/report-assets/full-confusion-normalized.webp"
+                target="_blank" rel="noopener"
+                aria-label="Open full-size fully fine-tuned ResNet-18 normalized confusion matrix">
+                <img src="Assignment2/report-assets/full-confusion-normalized.webp"
+                  alt="Fully fine-tuned ResNet-18 row-normalized test confusion matrix"
+                  loading="lazy" decoding="async">
+              </a>
+              <figcaption class="figure-caption">
+                Figure 17 · Fully fine-tuned ResNet-18 row-normalized confusion matrix. 
+              </figcaption>
+            </figure>
+          </div>
+        </details>
+
+        <p>
+          Dairy product has the lowest mean recall and F1-score across all three
+          configurations, while Vegetable/Fruit is comparatively well recognized.
+          Both ResNet-18 configurations perform strongly on Noodles/Pasta and Soup.
+          Full fine-tuning improves mean F1 for every class relative to the frozen
+          backbone, although Dairy product and Bread remain comparatively difficult.
+        </p>
+
+        <p>
+          One-vs-rest accuracy includes true negatives and can remain high even when
+          a class has low recall. For example, SimpleCNN achieves 95.38% one-vs-rest
+          accuracy for Dairy product but only 18.82% recall. Precision, recall,
+          F1-score, and directional confusion rates should therefore be considered
+          together when assessing class-specific performance.
+        </p>
+        <h3 id="prediction-examples">4. Qualitative results</h3>
+        <p>These examples come from the Food-11 test set and use each model’s validation-selected checkpoint for training seed 42. Examples were selected separately for each model. Difficult-but-correct examples have small gaps between their two highest softmax scores. Select any figure to open the full-size image.</p>
+
+        <details class="report-model" id="examples-simplecnn" open>
+          <summary>SimpleCNN <span>Correct, difficult-but-correct, and incorrect predictions (seed 42)</span></summary>
+          <div class="report-model-content">
+            <figure id="figure-18" class="figure-card">
+              <a href="Assignment2/report-assets/simplecnn-correct.webp" target="_blank" rel="noopener" aria-label="Open full-size figure of SimpleCNN correct predictions">
+                <picture>
+                  <source media="(max-width: 600px)" srcset="Assignment2/report-assets/simplecnn-correct-mobile.webp" width="830" height="1691">
+                  <img src="Assignment2/report-assets/simplecnn-correct.webp" alt="Correct SimpleCNN predictions on Food-11 test images, annotated with predicted labels and softmax scores" width="1745" height="920" loading="lazy" decoding="async">
+                </picture>
+              </a>
+              <figcaption class="figure-caption"><strong>Figure 18 · Correct predictions.</strong></figcaption>
+            </figure>
+
+            <figure id="figure-19" class="figure-card">
+              <a href="Assignment2/report-assets/simplecnn-close.webp" target="_blank" rel="noopener" aria-label="Open full-size figure of SimpleCNN difficult-but-correct predictions">
+                <picture>
+                  <source media="(max-width: 600px)" srcset="Assignment2/report-assets/simplecnn-close-mobile.webp" width="830" height="1676">
+                  <img src="Assignment2/report-assets/simplecnn-close.webp" alt="Correct SimpleCNN predictions with small gaps between the two highest softmax scores" width="1750" height="914" loading="lazy" decoding="async">
+                </picture>
+              </a>
+              <figcaption class="figure-caption"><strong>Figure 19 · Difficult-but-correct predictions.</strong></figcaption>
+            </figure>
+
+            <figure id="figure-20" class="figure-card">
+              <a href="Assignment2/report-assets/simplecnn-failures.webp" target="_blank" rel="noopener" aria-label="Open full-size figure of SimpleCNN failure cases">
+                <picture>
+                  <source media="(max-width: 600px)" srcset="Assignment2/report-assets/simplecnn-failures-mobile.webp" width="830" height="1676">
+                  <img src="Assignment2/report-assets/simplecnn-failures.webp" alt="Misclassified Food-11 test images from SimpleCNN, annotated with true and predicted labels" width="1750" height="914" loading="lazy" decoding="async">
+                </picture>
+              </a>
+              <figcaption class="figure-caption"><strong>Figure 20 · Failure cases.</strong> </figcaption>
+            </figure>
+          </div>
+        </details>
+
+        <details class="report-model" id="examples-resnet18-frozen" open>
+          <summary>ResNet-18 (frozen) <span>Correct, difficult-but-correct, and incorrect predictions (seed 42)</span></summary>
+          <div class="report-model-content">
+            <figure id="figure-21" class="figure-card">
+              <a href="Assignment2/report-assets/frozen-correct.webp" target="_blank" rel="noopener" aria-label="Open full-size figure of frozen ResNet-18 correct predictions">
+                <picture>
+                  <source media="(max-width: 600px)" srcset="Assignment2/report-assets/frozen-correct-mobile.webp" width="830" height="1706">
+                  <img src="Assignment2/report-assets/frozen-correct.webp" alt="Correct frozen ResNet-18 predictions on Food-11 test images, annotated with predicted labels and softmax scores" width="1729" height="920" loading="lazy" decoding="async">
+                </picture>
+              </a>
+              <figcaption class="figure-caption"><strong>Figure 21 · Correct predictions.</strong> </figcaption>
+            </figure>
+
+            <figure id="figure-22" class="figure-card">
+              <a href="Assignment2/report-assets/frozen-close.webp" target="_blank" rel="noopener" aria-label="Open full-size figure of frozen ResNet-18 difficult-but-correct predictions">
+                <picture>
+                  <source media="(max-width: 600px)" srcset="Assignment2/report-assets/frozen-close-mobile.webp" width="830" height="1741">
+                  <img src="Assignment2/report-assets/frozen-close.webp" alt="Correct frozen ResNet-18 predictions with small gaps between the two highest softmax scores" width="1694" height="920" loading="lazy" decoding="async">
+                </picture>
+              </a>
+              <figcaption class="figure-caption"><strong>Figure 22 · Difficult-but-correct predictions.</strong> </figcaption>
+            </figure>
+
+            <figure id="figure-23" class="figure-card">
+              <a href="Assignment2/report-assets/frozen-failures.webp" target="_blank" rel="noopener" aria-label="Open full-size figure of frozen ResNet-18 failure cases">
+                <picture>
+                  <source media="(max-width: 600px)" srcset="Assignment2/report-assets/frozen-failures-mobile.webp" width="830" height="1702">
+                  <img src="Assignment2/report-assets/frozen-failures.webp" alt="Misclassified Food-11 test images from frozen ResNet-18, annotated with true and predicted labels" width="1733" height="920" loading="lazy" decoding="async">
+                </picture>
+              </a>
+              <figcaption class="figure-caption"><strong>Figure 23 · Failure cases.</strong> </figcaption>
+            </figure>
+          </div>
+        </details>
+
+        <details class="report-model" id="examples-resnet18-full" open>
+          <summary>ResNet-18 (full fine-tuning) <span>Correct, difficult-but-correct, and incorrect predictions (seed 42)</span></summary>
+          <div class="report-model-content">
+            <figure id="figure-24" class="figure-card">
+              <a href="Assignment2/report-assets/full-correct.webp" target="_blank" rel="noopener" aria-label="Open full-size figure of fully fine-tuned ResNet-18 correct predictions">
+                <picture>
+                  <source media="(max-width: 600px)" srcset="Assignment2/report-assets/full-correct-mobile.webp" width="830" height="1676">
+                  <img src="Assignment2/report-assets/full-correct.webp" alt="Correct fully fine-tuned ResNet-18 predictions on Food-11 test images, annotated with predicted labels and softmax scores" width="1750" height="914" loading="lazy" decoding="async">
+                </picture>
+              </a>
+              <figcaption class="figure-caption"><strong>Figure 24 · Correct predictions.</strong> </figcaption>
+            </figure>
+
+            <figure id="figure-25" class="figure-card">
+              <a href="Assignment2/report-assets/full-close.webp" target="_blank" rel="noopener" aria-label="Open full-size figure of fully fine-tuned ResNet-18 difficult-but-correct predictions">
+                <picture>
+                  <source media="(max-width: 600px)" srcset="Assignment2/report-assets/full-close-mobile.webp" width="830" height="1711">
+                  <img src="Assignment2/report-assets/full-close.webp" alt="Correct fully fine-tuned ResNet-18 predictions with small gaps between the two highest softmax scores" width="1724" height="920" loading="lazy" decoding="async">
+                </picture>
+              </a>
+              <figcaption class="figure-caption"><strong>Figure 25 · Difficult-but-correct predictions.</strong></figcaption>
+            </figure>
+
+            <figure id="figure-26" class="figure-card">
+              <a href="Assignment2/report-assets/full-failures.webp" target="_blank" rel="noopener" aria-label="Open full-size figure of fully fine-tuned ResNet-18 failure cases">
+                <picture>
+                  <source media="(max-width: 600px)" srcset="Assignment2/report-assets/full-failures-mobile.webp" width="830" height="1676">
+                  <img src="Assignment2/report-assets/full-failures.webp" alt="Misclassified Food-11 test images from fully fine-tuned ResNet-18, including packaged butter predicted as Dessert" width="1750" height="914" loading="lazy" decoding="async">
+                </picture>
+              </a>
+              <figcaption class="figure-caption"><strong>Figure 26 · Failure cases.</strong></figcaption>
+            </figure>
+          </div>
+        </details>
+      </section> -->
 
     <section>
       <h2 class="section-title">Comparison and discussion</h2>
