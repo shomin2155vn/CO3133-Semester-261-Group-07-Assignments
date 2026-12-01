@@ -537,299 +537,364 @@
       <section id="results">
         <link rel="stylesheet" href="Assignment2/report-assets/results.css">
         <h2 class="section-title">Results</h2>
-        <!-- <p>The three models use the same 2,770 cleaned Food-11 test images. Results are mean ± sample standard deviation across training seeds 42, 43 and 44. Each run completes 25 epochs and restores the checkpoint with the highest validation Macro-F1, with lower validation cross-entropy breaking ties.</p>
-        <p>Validation uses unaugmented images and the weights at the end of each epoch. In each per-class table, bold and underlined values mark the highest and lowest means in each column. In the confusion matrices, rows are true classes and columns are predicted classes. The row-normalized diagonal gives class recall. Prediction examples use each model’s selected checkpoint for seed 42. Difficult-but-correct examples have small gaps between their two highest softmax scores.</p>
-        <h3 class="section-title">Training Behaviors</h3>
-        <details class="report-model" id="method-simplecnn" open>
-          <summary>SimpleCNN</summary>
-          <div class="report-model-content">
-              
+        <p>The four configurations use the same 954 retained CrisisMMD Humanitarian test pairs. Results are reported as mean &plusmn; sample standard deviation across training seeds 42, 43 and 44. Each run completes 50 epochs and restores the checkpoint with the highest validation Macro-F1. Ties go to the earliest epoch.</p>
 
-            <p>Training and validation performance remain relatively low and track each other closely. This pattern suggests incomplete fitting within the 25-epoch budget. Training loss is still improving late in training, and two seeds select the final epoch. The runs leave open how much of the remaining limitation comes from model capacity, optimization, or training duration. The selected checkpoints are at epochs 22, 25, and 25 for seeds 42, 43, and 44, respectively.</p>
+        <h3 class="section-title" id="training-behavior">Training Behavior</h3>
+        <p>Training metrics aggregate predictions made as the head weights are updated batch by batch. Validation uses the weights at the end of each epoch. Both splits use cached FP32 features from frozen encoders. Head dropout is active during training only.</p>
+
+        <details class="report-model" id="method-image-only" open>
+          <summary>Image-only baseline</summary>
+          <div class="report-model-content">
+            <p>Training loss falls to 0.32–0.35 while validation loss levels off near 0.69–0.71. The selected checkpoints reach 56.44 &plusmn; 0.49% validation Macro-F1, with validation accuracy around 74–76%. The gap widens as the head continues to fit the training set. The selected epochs for seeds 42, 43 and 44 are 40, 33 and 6, respectively.</p>
             <figure id="figure-9" class="figure-card report-curve">
-              <img src="Assignment2/report-assets/simplecnn-curves.webp" alt="SimpleCNN training and validation loss, accuracy, and Macro-F1 across seeds 42 to 44" width="1230" height="1454" loading="lazy" decoding="async">
-              <figcaption class="figure-caption">Figure 9 · Training and validation loss, accuracy, and Macro-F1. Markers identify the selected checkpoints.</figcaption>
+              <a href="Assignment3/report-assets/results/image-only-curves.webp" target="_blank" rel="noopener" aria-label="Open full-size Image-only learning curves">
+                <img src="Assignment3/report-assets/results/image-only-curves.webp" alt="Image-only baseline training and validation cross-entropy loss, accuracy and Macro-F1 for seeds 42, 43 and 44. Markers show the validation-selected epochs." width="902" height="1067" loading="lazy" decoding="async">
+              </a>
+              <figcaption class="figure-caption">Figure 9 · Training and validation loss, accuracy and Macro-F1. Markers show the selected checkpoints.</figcaption>
             </figure>
+          </div>
         </details>
 
-        <details class="report-model" id="method-frozen" open>
-          <summary>ResNet-18 frozen</summary>
+        <details class="report-model" id="method-text-only" open>
+          <summary>Text-only baseline</summary>
           <div class="report-model-content">
-            <p>Validation performance is broadly stable in the later epochs, suggesting limited additional gains from head-only training under the current protocol. The selected epochs for seeds 42, 43 and 44 are 22, 25 and 22, respectively.</p>
+            <p>Validation loss bottoms out at 0.50–0.51 and stays near that level through epoch 50. Its final-minus-minimum loss is 0.0185 &plusmn; 0.0088, the smallest of the four models. Validation Macro-F1 reaches 76.19 &plusmn; 0.94%. The selected epochs for seeds 42, 43 and 44 are 14, 21 and 36, respectively.</p>
             <figure id="figure-10" class="figure-card report-curve">
-              <img src="Assignment2/report-assets/frozen-curves.webp" alt="ResNet-18 frozen training and validation loss, accuracy, and Macro-F1 across seeds 42 to 44" width="1230" height="1454" loading="lazy" decoding="async">
-              <figcaption class="figure-caption">Figure 10 · Training and validation loss, accuracy, and Macro-F1. Markers identify the selected checkpoints.</figcaption>
+              <a href="Assignment3/report-assets/results/text-only-curves.webp" target="_blank" rel="noopener" aria-label="Open full-size Text-only learning curves">
+                <img src="Assignment3/report-assets/results/text-only-curves.webp" alt="Text-only baseline training and validation cross-entropy loss, accuracy and Macro-F1 for seeds 42, 43 and 44. Markers show the validation-selected epochs." width="907" height="1077" loading="lazy" decoding="async">
+              </a>
+              <figcaption class="figure-caption">Figure 10 · Training and validation loss, accuracy and Macro-F1. Markers show the selected checkpoints.</figcaption>
             </figure>
+          </div>
         </details>
-        <details class="report-model" id="method-full" open>
-          <summary>ResNet-18 full fine-tuning</summary>
+
+        <details class="report-model" id="method-concat" open>
+          <summary>Feature-level concatenation</summary>
           <div class="report-model-content">
-            <p>After its early minimum, validation loss broadly plateaus or rises while training loss continues to fall. This persistent gap is consistent with overfitting later in training, despite strong validation performance. The selected epochs for seeds 42, 43 and 44 are 14, 19 and 17, respectively.</p>
+            <p>Validation loss reaches 0.38–0.39 around epochs 8–12 and ends near 0.41–0.44. The three training curves track closely. Validation Macro-F1 reaches 83.74 &plusmn; 0.31%, ahead of both unimodal baselines. The selected epochs for seeds 42, 43 and 44 are 26, 24 and 19, respectively.</p>
             <figure id="figure-11" class="figure-card report-curve">
-              <img src="Assignment2/report-assets/full-curves.webp" alt="ResNet-18 full fine-tuning training and validation loss, accuracy, and Macro-F1 across seeds 42 to 44" width="1230" height="1454" loading="lazy" decoding="async">
-              <figcaption class="figure-caption">Figure 11 · Training and validation loss, accuracy, and Macro-F1. Markers identify the selected checkpoints.</figcaption>
+              <a href="Assignment3/report-assets/results/concat-curves.webp" target="_blank" rel="noopener" aria-label="Open full-size Concatenation fusion learning curves">
+                <img src="Assignment3/report-assets/results/concat-curves.webp" alt="Feature-level concatenation training and validation cross-entropy loss, accuracy and Macro-F1 for seeds 42, 43 and 44. Markers show the validation-selected epochs." width="901" height="1075" loading="lazy" decoding="async">
+              </a>
+              <figcaption class="figure-caption">Figure 11 · Training and validation loss, accuracy and Macro-F1. Markers show the selected checkpoints.</figcaption>
             </figure>
-        </details> -->
+          </div>
+        </details>
+
+        <details class="report-model" id="method-cross-attn" open>
+          <summary>Bidirectional multi-head cross-attention</summary>
+          <div class="report-model-content">
+            <p>Training accuracy and Macro-F1 approach 100% around epochs 15–20. Validation loss reaches 0.40–0.44 early and ends between 0.71 and 0.87. Peak validation Macro-F1 is 84.65 &plusmn; 1.17%, but the rising loss and wider gaps between seeds show the strongest overfitting of the four models. The selected epochs for seeds 42, 43 and 44 are 7, 5 and 25, respectively.</p>
+            <figure id="figure-12" class="figure-card report-curve">
+              <a href="Assignment3/report-assets/results/cross-attn-curves.webp" target="_blank" rel="noopener" aria-label="Open full-size Cross-attention learning curves">
+                <img src="Assignment3/report-assets/results/cross-attn-curves.webp" alt="Bidirectional multi-head cross-attention training and validation cross-entropy loss, accuracy and Macro-F1 for seeds 42, 43 and 44. Markers show the validation-selected epochs." width="905" height="1075" loading="lazy" decoding="async">
+              </a>
+              <figcaption class="figure-caption">Figure 12 · Training and validation loss, accuracy and Macro-F1. Markers show the selected checkpoints.</figcaption>
+            </figure>
+          </div>
+        </details>
 
         <h3 id="quantitative-results">Quantitative Results</h3>
-        <p>All four configurations completed 50 epochs with seed 42 and were evaluated on the same 954 retained test pairs. Their checkpoints were selected by validation macro-F1. Tables below report the completed frozen-encoder runs.</p>
-        <div class="mandatory-table-wrap">
+        <p>Macro-F1 is the primary test metric. Bold values mark the highest means for predictive scores and the lowest mean for loss. Scroll wide tables horizontally to see all columns.</p>
+
+        <div class="mandatory-table-wrap" role="region" aria-labelledby="table-13-caption" tabindex="0">
           <table id="table-13" class="mandatory-models-table report-table">
-            <caption class="table-caption">Table 13 · CrisisMMD Humanitarian test performance and measured cached-head cost (seed 42)</caption>
-            <thead><tr>
-              <th scope="col">Configuration</th><th scope="col">Total params</th><th scope="col">Trainable params</th>
-              <th scope="col">Test Acc (%)</th><th scope="col">Macro-Prec (%)</th><th scope="col">Macro-Rec (%)</th><th scope="col">Macro-F1 (%)</th>
-              <th scope="col">Test CE loss</th><th scope="col">Cached-head test (ms/pair)</th><th scope="col">Train + val, 50 epochs (s)</th>
-            </tr></thead>
+            <caption id="table-13-caption">Table 13 · CrisisMMD test performance</caption>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Top-1 accuracy<br>(%)</th>
+                <th scope="col">Macro-precision<br>(%)</th>
+                <th scope="col">Macro-recall<br>(%)</th>
+                <th scope="col">Macro-F1<br>(%)</th>
+                <th scope="col">Test CE loss</th>
+              </tr>
+            </thead>
             <tbody>
               <tr>
                 <th scope="row">Image-only</th>
-                <td>11,309,125</td><td>132,613</td>
-                <td>75.47</td><td>59.39</td><td>59.77</td><td>59.38</td>
-                <td>0.73423</td><td>0.01134</td><td>8.24686</td>
+                <td>76.21 &plusmn; 0.79</td><td>57.96 &plusmn; 1.15</td><td>58.63 &plusmn; 1.28</td><td>57.99 &plusmn; 0.42</td><td>0.5958 &plusmn; 0.0130</td>
               </tr>
               <tr>
                 <th scope="row">Text-only</th>
-                <td>66,561,029</td><td>198,149</td>
-                <td>77.36</td><td>71.05</td><td>67.07</td><td>68.84</td>
-                <td>0.64720</td><td>0.01190</td><td>7.27581</td>
+                <td>79.63 &plusmn; 0.26</td><td>73.59 &plusmn; 1.70</td><td>69.89 &plusmn; 1.61</td><td>71.45 &plusmn; 1.03</td><td>0.5630 &plusmn; 0.0066</td>
               </tr>
               <tr>
                 <th scope="row">Concatenation fusion</th>
-                <td>77,870,149</td><td>330,757</td>
-                <td>83.86</td><td><strong>75.24</strong></td><td><strong>75.63</strong></td><td><strong>75.39</strong></td>
-                <td><strong>0.62392</strong></td><td>0.01883</td><td>9.85233</td>
+                <td><strong>84.73</strong> &plusmn; 0.37</td><td><strong>77.84</strong> &plusmn; 0.76</td><td><strong>76.80</strong> &plusmn; 0.37</td><td><strong>77.27</strong> &plusmn; 0.52</td><td><strong>0.4110</strong> &plusmn; 0.0158</td>
               </tr>
               <tr>
-                <th scope="row">Gated fusion</th>
-                <td>78,000,197</td><td>460,805</td>
-                <td><strong>84.17</strong></td><td>72.24</td><td>72.42</td><td>72.07</td>
-                <td>1.10118</td><td>0.01553</td><td>11.09386</td>
+                <th scope="row">Cross-attention</th>
+                <td>84.10 &plusmn; 0.44</td><td>73.11 &plusmn; 4.42</td><td>76.38 &plusmn; 2.30</td><td>74.38 &plusmn; 3.40</td><td>0.6101 &plusmn; 0.1685</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p>Bold values mark the highest predictive scores and lowest cross-entropy. Head timing is the elapsed test-head pass divided by 954 pairs, using cached features and batch size 128. Encoder extraction is measured separately. The training column sums 50 training and validation epochs, excluding extraction and checkpoint/history writes.</p>
-        <p><strong>Concatenation fusion achieves the highest test macro-F1 (75.39%).</strong> It improves over text-only by 6.55 percentage points and image-only by 16.01 points. Gated fusion achieves the highest accuracy (84.17%), 0.32 points above concatenation, but its macro-F1 is 3.32 points lower and its cross-entropy is higher (1.10118 vs. 0.62392). The gated configuration therefore provides no improvement on the primary metric in this run.</p>
-        <div class="mandatory-table-wrap">
+
+        <p>Concatenation leads with a test Macro-F1 of <strong>77.27 &plusmn; 0.52%</strong> and an accuracy of 84.73 &plusmn; 0.37%. It improves Macro-F1 over text-only by 5.82 percentage points and over image-only by about 19.3 points. Cross-attention also beats both unimodal baselines. Its mean Macro-F1 is about 2.9 points lower than concatenation and varies more across seeds, with a standard deviation of 3.40 points.</p>
+
+        <div class="mandatory-table-wrap" role="region" aria-labelledby="table-14-caption" tabindex="0">
           <table id="table-14" class="mandatory-models-table report-table">
-            <caption class="table-caption">Table 14 · Completed training and validation-based checkpoint selection, seed 42</caption>
-            <thead><tr>
-              <th scope="col">Configuration</th><th scope="col">Epochs completed</th><th scope="col">Selected epoch</th>
-              <th scope="col">Selected val. Macro-F1 (%)</th><th scope="col">Final val. Macro-F1 (%)</th>
-            </tr></thead>
+            <caption id="table-14-caption">Table 14 · Model size and computational cost</caption>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Total<br>parameters</th>
+                <th scope="col">Trainable<br>parameters</th>
+                <th scope="col">Epochs</th>
+                <th scope="col">Train + val<br>(s)</th>
+                <th scope="col">Time per<br>epoch (s)</th>
+                <th scope="col">Head inference<br>(ms/pair)</th>
+              </tr>
+            </thead>
             <tbody>
-              <tr><th scope="row">Image-only</th><td>50</td><td>41</td><td>59.93</td><td>56.61</td></tr>
-              <tr><th scope="row">Text-only</th><td>50</td><td>35</td><td>76.48</td><td>74.34</td></tr>
-              <tr><th scope="row">Concatenation fusion</th><td>50</td><td>49</td><td>84.54</td><td>80.20</td></tr>
-              <tr><th scope="row">Gated fusion</th><td>50</td><td>44</td><td>84.20</td><td>81.43</td></tr>
+              <tr>
+                <th scope="row">Image-only</th>
+                <td>11,309,125</td><td>132,613</td><td>50</td><td>7.75 &plusmn; 0.58</td><td>0.1551 &plusmn; 0.0115</td><td>0.0123 &plusmn; 0.0014</td>
+              </tr>
+              <tr>
+                <th scope="row">Text-only</th>
+                <td>66,561,029</td><td>198,149</td><td>50</td><td>7.71 &plusmn; 0.47</td><td>0.1543 &plusmn; 0.0094</td><td>0.0122 &plusmn; 0.0003</td>
+              </tr>
+              <tr>
+                <th scope="row">Concatenation fusion</th>
+                <td>77,870,149</td><td>330,757</td><td>50</td><td>9.50 &plusmn; 0.27</td><td>0.1900 &plusmn; 0.0055</td><td>0.0179 &plusmn; 0.0019</td>
+              </tr>
+              <tr>
+                <th scope="row">Cross-attention</th>
+                <td>77,976,517</td><td>437,125</td><td>50</td><td>67.32 &plusmn; 0.21</td><td>1.3465 &plusmn; 0.0042</td><td>0.1790 &plusmn; 0.0027</td>
+              </tr>
             </tbody>
           </table>
         </div>
-        <p>Checkpoint selection retained epochs 41, 35, 49 and 44 for image-only, text-only, concatenation and gated fusion, respectively. Every run continued through epoch 50. Equal validation macro-F1 retained the earliest checkpoint.</p>
 
-        <!-- <h3 class="section-title" id="per-class-results">
-          Per-class results and confusion matrices
-        </h3>
+        <p>Training time includes head training and validation. The head inference measurement uses cached features. Both measurements exclude encoder feature extraction. Cross-attention takes 67.32 seconds per run on average, about 7.1 times as long as concatenation. Its mean cached-head inference time is 0.1790 ms per pair, compared with 0.0179 ms for concatenation.</p>
 
-        <details class="report-model" id="metrics-simplecnn" open>
-          <summary>SimpleCNN</summary>
+        <h3 class="section-title" id="per-class-results">Per-Class Results and Confusion Matrices</h3>
+        <p>Support is the number of test pairs in each class. Bold and underlined means mark the highest and lowest values within each metric column. Matrix rows are true classes and columns are predicted classes. Each cell shows the mean and sample standard deviation across the three seeds. The diagonal of each row-normalized matrix gives class recall.</p>
+
+        <details class="report-model" id="metrics-image-only" open>
+          <summary>Image-only baseline</summary>
           <div class="report-model-content">
-            <p>Per-class metrics and test confusion matrices.</p>
-
-            <div class="mandatory-table-wrap">
+            <div class="mandatory-table-wrap" role="region" aria-labelledby="table-15-caption" tabindex="0">
               <table id="table-15" class="mandatory-models-table report-table">
-                <caption class="table-caption">Table 15 · SimpleCNN per-class test metrics</caption>
+                <caption id="table-15-caption">Table 15 · Image-only per-class test metrics</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Class</th>
-                    <th scope="col">One-vs-rest Acc (%)</th>
-                    <th scope="col">Precision (%)</th>
-                    <th scope="col">Recall (%)</th>
-                    <th scope="col">F1 (%)</th>
+                    <th scope="col">Class (support)</th>
+                    <th scope="col">One-vs-rest<br>accuracy (%)</th>
+                    <th scope="col">Precision<br>(%)</th>
+                    <th scope="col">Recall<br>(%)</th>
+                    <th scope="col">F1<br>(%)</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><th scope="row">Bread</th><td>89.64 &plusmn; 2.19</td><td>48.92 &plusmn; 8.70</td><td>47.51 &plusmn; 11.44</td><td>46.87 &plusmn; 4.00</td></tr>
-                  <tr><th scope="row">Dairy product</th><td>95.38 &plusmn; 0.07</td><td>76.47 &plusmn; 3.09</td><td><u>18.82 &plusmn; 2.75</u></td><td><u>30.10 &plusmn; 3.44</u></td></tr>
-                  <tr><th scope="row">Dessert</th><td><u>83.25 &plusmn; 1.52</u></td><td><u>48.39 &plusmn; 3.52</u></td><td>66.67 &plusmn; 6.43</td><td>55.83 &plusmn; 0.99</td></tr>
-                  <tr><th scope="row">Egg</th><td>90.29 &plusmn; 0.58</td><td>61.41 &plusmn; 4.42</td><td>50.46 &plusmn; 3.70</td><td>55.22 &plusmn; 1.43</td></tr>
-                  <tr><th scope="row">Fried food</th><td>92.07 &plusmn; 1.39</td><td>51.22 &plusmn; 6.90</td><td>64.71 &plusmn; 5.56</td><td>56.74 &plusmn; 2.42</td></tr>
-                  <tr><th scope="row">Meat</th><td>92.77 &plusmn; 0.33</td><td>74.98 &plusmn; 8.61</td><td>59.61 &plusmn; 15.22</td><td>64.87 &plusmn; 7.50</td></tr>
-                  <tr><th scope="row">Noodles/Pasta</th><td>95.85 &plusmn; 0.85</td><td>62.09 &plusmn; 9.56</td><td>61.68 &plusmn; 3.49</td><td>61.44 &plusmn; 3.66</td></tr>
-                  <tr><th scope="row">Rice</th><td>96.57 &plusmn; 0.66</td><td>50.42 &plusmn; 15.44</td><td>39.63 &plusmn; 6.70</td><td>43.00 &plusmn; 2.99</td></tr>
-                  <tr><th scope="row">Seafood</th><td>94.33 &plusmn; 0.32</td><td>65.91 &plusmn; 10.97</td><td>54.52 &plusmn; 14.53</td><td>57.81 &plusmn; 5.87</td></tr>
-                  <tr><th scope="row">Soup</th><td>92.80 &plusmn; 1.58</td><td>75.20 &plusmn; 9.87</td><td>74.57 &plusmn; 5.36</td><td>74.37 &plusmn; 2.88</td></tr>
-                  <tr><th scope="row">Vegetable/Fruit</th><td><b>97.85 &plusmn; 0.30</b></td><td><b>83.26 &plusmn; 3.21</b></td><td><b>91.36 &plusmn; 0.45</b></td><td><b>87.10 &plusmn; 1.55</b></td></tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Affected individuals (9)</th>
+                    <td><strong>98.92</strong> &plusmn; 0.12</td><td><u>0.00</u> &plusmn; 0.00</td><td><u>0.00</u> &plusmn; 0.00</td><td><u>0.00</u> &plusmn; 0.00</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Infrastructure and utility damage (81)</th>
+                    <td>94.44 &plusmn; 0.64</td><td>64.60 &plusmn; 4.88</td><td>78.60 &plusmn; 5.70</td><td>70.66 &plusmn; 0.86</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Rescue, volunteering, or donation effort (125)</th>
+                    <td>89.97 &plusmn; 0.26</td><td>62.69 &plusmn; 1.31</td><td>58.13 &plusmn; 4.41</td><td>60.25 &plusmn; 2.20</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Other relevant information (235)</th>
+                    <td>89.97 &plusmn; 0.22</td><td><strong>83.82</strong> &plusmn; 0.35</td><td>73.48 &plusmn; 0.65</td><td>78.31 &plusmn; 0.52</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Not humanitarian (504)</th>
+                    <td><u>79.11</u> &plusmn; 0.79</td><td>78.69 &plusmn; 0.83</td><td><strong>82.94</strong> &plusmn; 2.92</td><td><strong>80.73</strong> &plusmn; 1.11</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
-
-            <figure id="figure-12" class="figure-card">
-              <a href="Assignment2/report-assets/simplecnn-confusion-counts.webp"
-                target="_blank" rel="noopener"
-                aria-label="Open full-size SimpleCNN confusion counts">
-                <img src="Assignment2/report-assets/simplecnn-confusion-counts.webp"
-                  alt="SimpleCNN test confusion matrix showing counts across seeds 42, 43, and 44"
-                  loading="lazy" decoding="async">
-              </a>
-              <figcaption class="figure-caption">
-                Figure 12 · SimpleCNN confusion matrix
-              </figcaption>
-            </figure>
-
+            <p>Not humanitarian has the highest mean F1 at 80.73%. The model misses all nine Affected individuals test pairs in every run. Its 98.92% one-vs-rest accuracy for that class comes from correctly rejecting pairs from the other classes.</p>
             <figure id="figure-13" class="figure-card">
-              <a href="Assignment2/report-assets/simplecnn-confusion-normalized.webp"
-                target="_blank" rel="noopener"
-                aria-label="Open full-size SimpleCNN normalized confusion matrix">
-                <img src="Assignment2/report-assets/simplecnn-confusion-normalized.webp"
-                  alt="SimpleCNN row-normalized test confusion matrix"
-                  loading="lazy" decoding="async">
-              </a>
-              <figcaption class="figure-caption">
-                Figure 13 · SimpleCNN row-normalized confusion matrix. 
-              </figcaption>
+              <div class="report-figure-grid">
+                <a href="Assignment3/report-assets/results/image-only-confusion-counts.webp" target="_blank" rel="noopener" aria-label="Open full-size Image-only confusion counts">
+                  <img src="Assignment3/report-assets/results/image-only-confusion-counts.webp" alt="Image-only test confusion counts by true and predicted class. Each cell is the mean count and standard deviation across three seeds." width="718" height="588" loading="lazy" decoding="async">
+                </a>
+                <a href="Assignment3/report-assets/results/image-only-confusion-normalized.webp" target="_blank" rel="noopener" aria-label="Open full-size Image-only normalized confusion matrix">
+                  <img src="Assignment3/report-assets/results/image-only-confusion-normalized.webp" alt="Image-only row-normalized test confusion matrix. Diagonal cells give recall and all cells show percentages across three seeds." width="715" height="588" loading="lazy" decoding="async">
+                </a>
+              </div>
+              <figcaption class="figure-caption">Figure 13 · Test confusion counts and row-normalized percentages for image-only.</figcaption>
             </figure>
+            <p>Of the Affected individuals pairs, 44.4% are predicted as Not humanitarian, 33.3% as Infrastructure and utility damage and 22.2% as Rescue, volunteering, or donation effort. The model also predicts Not humanitarian for 32.8% of rescue pairs and 24.1% of Other relevant information pairs.</p>
           </div>
         </details>
 
-        <details class="report-model" id="metrics-resnet18-frozen" open>
-          <summary>ResNet-18 (frozen)</summary>
+        <details class="report-model" id="metrics-text-only" open>
+          <summary>Text-only baseline</summary>
           <div class="report-model-content">
-            <p>Per-class metrics and test confusion matrices.</p>
-
-            <div class="mandatory-table-wrap">
+            <div class="mandatory-table-wrap" role="region" aria-labelledby="table-16-caption" tabindex="0">
               <table id="table-16" class="mandatory-models-table report-table">
-                <caption class="table-caption">Table 16 · Frozen ResNet-18 per-class test metrics</caption>
+                <caption id="table-16-caption">Table 16 · Text-only per-class test metrics</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Class</th>
-                    <th scope="col">One-vs-rest Acc (%)</th>
-                    <th scope="col">Precision (%)</th>
-                    <th scope="col">Recall (%)</th>
-                    <th scope="col">F1 (%)</th>
+                    <th scope="col">Class (support)</th>
+                    <th scope="col">One-vs-rest<br>accuracy (%)</th>
+                    <th scope="col">Precision<br>(%)</th>
+                    <th scope="col">Recall<br>(%)</th>
+                    <th scope="col">F1<br>(%)</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><th scope="row">Bread</th><td>95.28 &plusmn; 0.15</td><td><u>75.66 &plusmn; 2.39</u></td><td>75.75 &plusmn; 2.45</td><td>75.65 &plusmn; 0.24</td></tr>
-                  <tr><th scope="row">Dairy product</th><td>97.57 &plusmn; 0.09</td><td>81.64 &plusmn; 2.73</td><td><u>70.07 &plusmn; 1.80</u></td><td><u>75.37 &plusmn; 0.41</u></td></tr>
-                  <tr><th scope="row">Dessert</th><td><u>93.39 &plusmn; 0.06</u></td><td>80.12 &plusmn; 0.93</td><td>77.73 &plusmn; 2.02</td><td>78.89 &plusmn; 0.58</td></tr>
-                  <tr><th scope="row">Egg</th><td>95.09 &plusmn; 0.10</td><td>79.90 &plusmn; 1.12</td><td>78.42 &plusmn; 2.19</td><td>79.13 &plusmn; 0.70</td></tr>
-                  <tr><th scope="row">Fried food</th><td>97.20 &plusmn; 0.15</td><td>82.07 &plusmn; 2.25</td><td>83.11 &plusmn; 2.23</td><td>82.55 &plusmn; 0.75</td></tr>
-                  <tr><th scope="row">Meat</th><td>96.79 &plusmn; 0.23</td><td>83.56 &plusmn; 1.90</td><td>90.03 &plusmn; 0.62</td><td>86.66 &plusmn; 0.74</td></tr>
-                  <tr><th scope="row">Noodles/Pasta</th><td><b>99.70 &plusmn; 0.02</b></td><td><b>96.64 &plusmn; 0.01</b></td><td><b>97.73 &plusmn; 0.39</b></td><td><b>97.18 &plusmn; 0.20</b></td></tr>
-                  <tr><th scope="row">Rice</th><td>99.49 &plusmn; 0.04</td><td>90.43 &plusmn; 0.92</td><td>94.44 &plusmn; 1.11</td><td>92.39 &plusmn; 0.55</td></tr>
-                  <tr><th scope="row">Seafood</th><td>97.45 &plusmn; 0.13</td><td>82.41 &plusmn; 1.77</td><td>82.92 &plusmn; 0.57</td><td>82.66 &plusmn; 0.63</td></tr>
-                  <tr><th scope="row">Soup</th><td>98.33 &plusmn; 0.08</td><td>92.90 &plusmn; 0.82</td><td>95.23 &plusmn; 0.66</td><td>94.04 &plusmn; 0.28</td></tr>
-                  <tr><th scope="row">Vegetable/Fruit</th><td>98.95 &plusmn; 0.06</td><td>94.59 &plusmn; 1.47</td><td>92.12 &plusmn; 1.84</td><td>93.32 &plusmn; 0.45</td></tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Affected individuals (9)</th>
+                    <td><strong>99.20</strong> &plusmn; 0.12</td><td><u>59.72</u> &plusmn; 8.67</td><td><u>48.15</u> &plusmn; 6.42</td><td><u>53.07</u> &plusmn; 5.89</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Infrastructure and utility damage (81)</th>
+                    <td>95.18 &plusmn; 0.28</td><td>71.65 &plusmn; 3.52</td><td>72.02 &plusmn; 3.11</td><td>71.73 &plusmn; 0.36</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Rescue, volunteering, or donation effort (125)</th>
+                    <td>92.70 &plusmn; 0.06</td><td>73.47 &plusmn; 1.01</td><td>69.33 &plusmn; 2.01</td><td>71.32 &plusmn; 0.64</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Other relevant information (235)</th>
+                    <td>89.06 &plusmn; 0.22</td><td>81.07 &plusmn; 3.02</td><td>72.77 &plusmn; 3.07</td><td>76.61 &plusmn; 0.40</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Not humanitarian (504)</th>
+                    <td><u>83.12</u> &plusmn; 0.10</td><td><strong>82.04</strong> &plusmn; 0.93</td><td><strong>87.17</strong> &plusmn; 1.79</td><td><strong>84.51</strong> &plusmn; 0.35</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
-
+            <p>Text-only improves mean F1 over image-only in four of the five classes. Affected individuals rises from 0.00% to 53.07% and Rescue, volunteering, or donation effort gains 11.07 percentage points. Image-only retains higher F1 on Other relevant information and higher recall on Infrastructure and utility damage.</p>
             <figure id="figure-14" class="figure-card">
-              <a href="Assignment2/report-assets/frozen-confusion-counts.webp"
-                target="_blank" rel="noopener"
-                aria-label="Open full-size frozen ResNet-18 confusion counts">
-                <img src="Assignment2/report-assets/frozen-confusion-counts.webp"
-                  alt="Frozen ResNet-18 test confusion matrix showing counts across seeds 42, 43, and 44"
-                  loading="lazy" decoding="async">
-              </a>
-              <figcaption class="figure-caption">
-                Figure 14 · Frozen ResNet-18 confusion matrix. 
-              </figcaption>
+              <div class="report-figure-grid">
+                <a href="Assignment3/report-assets/results/text-only-confusion-counts.webp" target="_blank" rel="noopener" aria-label="Open full-size Text-only confusion counts">
+                  <img src="Assignment3/report-assets/results/text-only-confusion-counts.webp" alt="Text-only test confusion counts by true and predicted class. Each cell is the mean count and standard deviation across three seeds." width="718" height="589" loading="lazy" decoding="async">
+                </a>
+                <a href="Assignment3/report-assets/results/text-only-confusion-normalized.webp" target="_blank" rel="noopener" aria-label="Open full-size Text-only normalized confusion matrix">
+                  <img src="Assignment3/report-assets/results/text-only-confusion-normalized.webp" alt="Text-only row-normalized test confusion matrix. Diagonal cells give recall and all cells show percentages across three seeds." width="714" height="589" loading="lazy" decoding="async">
+                </a>
+              </div>
+              <figcaption class="figure-caption">Figure 14 · Test confusion counts and row-normalized percentages for text-only.</figcaption>
             </figure>
-
-            <figure id="figure-15" class="figure-card">
-              <a href="Assignment2/report-assets/frozen-confusion-normalized.webp"
-                target="_blank" rel="noopener"
-                aria-label="Open full-size frozen ResNet-18 normalized confusion matrix">
-                <img src="Assignment2/report-assets/frozen-confusion-normalized.webp"
-                  alt="Frozen ResNet-18 row-normalized test confusion matrix"
-                  loading="lazy" decoding="async">
-              </a>
-              <figcaption class="figure-caption">
-                Figure 15 · Frozen ResNet-18 row-normalized confusion matrix. 
-              </figcaption>
-            </figure>
+            <p>Mean recall reaches 48.1% for Affected individuals and 69.3% for Rescue, volunteering, or donation effort. Not humanitarian remains the most frequent wrong prediction for each of the four humanitarian classes.</p>
           </div>
         </details>
 
-        <details class="report-model" id="metrics-resnet18-full" open>
-          <summary>ResNet-18 (full fine-tuning)</summary>
+        <details class="report-model" id="metrics-concat" open>
+          <summary>Feature-level concatenation</summary>
           <div class="report-model-content">
-            <p>Per-class metrics and test confusion matrices.</p>
-
-            <div class="mandatory-table-wrap">
+            <div class="mandatory-table-wrap" role="region" aria-labelledby="table-17-caption" tabindex="0">
               <table id="table-17" class="mandatory-models-table report-table">
-                <caption class="table-caption">Table 17 · Fully fine-tuned ResNet-18 per-class test metrics</caption>
+                <caption id="table-17-caption">Table 17 · Concatenation fusion per-class test metrics</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Class</th>
-                    <th scope="col">One-vs-rest Acc (%)</th>
-                    <th scope="col">Precision (%)</th>
-                    <th scope="col">Recall (%)</th>
-                    <th scope="col">F1 (%)</th>
+                    <th scope="col">Class (support)</th>
+                    <th scope="col">One-vs-rest<br>accuracy (%)</th>
+                    <th scope="col">Precision<br>(%)</th>
+                    <th scope="col">Recall<br>(%)</th>
+                    <th scope="col">F1<br>(%)</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><th scope="row">Bread</th><td>97.36 &plusmn; 0.23</td><td>87.37 &plusmn; 1.13</td><td>85.07 &plusmn; 2.33</td><td>86.19 &plusmn; 1.30</td></tr>
-                  <tr><th scope="row">Dairy product</th><td>98.30 &plusmn; 0.07</td><td><u>86.59 &plusmn; 0.36</u></td><td><u>80.50 &plusmn; 1.42</u></td><td><u>83.43 &plusmn; 0.83</u></td></tr>
-                  <tr><th scope="row">Dessert</th><td><u>96.04 &plusmn; 0.12</u></td><td>87.51 &plusmn; 0.69</td><td>87.58 &plusmn; 0.47</td><td>87.54 &plusmn; 0.33</td></tr>
-                  <tr><th scope="row">Egg</th><td>97.91 &plusmn; 0.25</td><td>91.14 &plusmn; 2.11</td><td>91.29 &plusmn; 0.46</td><td>91.20 &plusmn; 0.96</td></tr>
-                  <tr><th scope="row">Fried food</th><td>98.23 &plusmn; 0.07</td><td>88.63 &plusmn; 0.66</td><td>89.29 &plusmn; 1.71</td><td>88.95 &plusmn; 0.58</td></tr>
-                  <tr><th scope="row">Meat</th><td>97.79 &plusmn; 0.24</td><td>89.47 &plusmn; 1.29</td><td>91.69 &plusmn; 0.72</td><td>90.57 &plusmn; 0.99</td></tr>
-                  <tr><th scope="row">Noodles/Pasta</th><td><b>99.89 &plusmn; 0.04</b></td><td><b>99.10 &plusmn; 0.78</b></td><td>98.87 &plusmn; 0.39</td><td><b>98.98 &plusmn; 0.34</b></td></tr>
-                  <tr><th scope="row">Rice</th><td>99.72 &plusmn; 0.02</td><td>93.03 &plusmn; 0.56</td><td><b>98.89 &plusmn; 0.00</b></td><td>95.87 &plusmn; 0.30</td></tr>
-                  <tr><th scope="row">Seafood</th><td>98.68 &plusmn; 0.08</td><td>90.71 &plusmn; 0.73</td><td>91.30 &plusmn; 1.14</td><td>91.00 &plusmn; 0.54</td></tr>
-                  <tr><th scope="row">Soup</th><td>99.23 &plusmn; 0.08</td><td>97.30 &plusmn; 0.15</td><td>97.14 &plusmn; 0.52</td><td>97.22 &plusmn; 0.28</td></tr>
-                  <tr><th scope="row">Vegetable/Fruit</th><td>99.59 &plusmn; 0.06</td><td>97.28 &plusmn; 0.45</td><td>97.58 &plusmn; 0.26</td><td>97.43 &plusmn; 0.34</td></tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Affected individuals (9)</th>
+                    <td><strong>99.09</strong> &plusmn; 0.06</td><td><u>51.85</u> &plusmn; 3.21</td><td><u>51.85</u> &plusmn; 6.42</td><td><u>51.75</u> &plusmn; 4.32</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Infrastructure and utility damage (81)</th>
+                    <td>98.01 &plusmn; 0.00</td><td><strong>90.09</strong> &plusmn; 0.60</td><td>86.01 &plusmn; 0.71</td><td><strong>88.00</strong> &plusmn; 0.09</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Rescue, volunteering, or donation effort (125)</th>
+                    <td>93.47 &plusmn; 0.22</td><td>75.72 &plusmn; 0.96</td><td>73.87 &plusmn; 3.95</td><td>74.73 &plusmn; 1.59</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Other relevant information (235)</th>
+                    <td>92.45 &plusmn; 0.00</td><td>84.99 &plusmn; 0.90</td><td>84.26 &plusmn; 1.28</td><td>84.61 &plusmn; 0.20</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Not humanitarian (504)</th>
+                    <td><u>86.44</u> &plusmn; 0.53</td><td>86.56 &plusmn; 1.38</td><td><strong>88.03</strong> &plusmn; 1.00</td><td>87.28 &plusmn; 0.39</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
-
-            <figure id="figure-16" class="figure-card">
-              <a href="Assignment2/report-assets/full-confusion-counts.webp"
-                target="_blank" rel="noopener"
-                aria-label="Open full-size fully fine-tuned ResNet-18 confusion counts">
-                <img src="Assignment2/report-assets/full-confusion-counts.webp"
-                  alt="Fully fine-tuned ResNet-18 test confusion matrix showing counts across seeds 42, 43, and 44"
-                  loading="lazy" decoding="async">
-              </a>
-              <figcaption class="figure-caption">
-                Figure 16 · Fully fine-tuned ResNet-18 confusion matrix. 
-              </figcaption>
+            <p>Concatenation improves mean F1 over image-only in all five classes and over text-only in four. The largest gains over text-only are 16.27 percentage points for Infrastructure and utility damage and 8.00 points for Other relevant information.</p>
+            <figure id="figure-15" class="figure-card">
+              <div class="report-figure-grid">
+                <a href="Assignment3/report-assets/results/concat-confusion-counts.webp" target="_blank" rel="noopener" aria-label="Open full-size Concatenation fusion confusion counts">
+                  <img src="Assignment3/report-assets/results/concat-confusion-counts.webp" alt="Concatenation fusion test confusion counts by true and predicted class. Each cell is the mean count and standard deviation across three seeds." width="718" height="588" loading="lazy" decoding="async">
+                </a>
+                <a href="Assignment3/report-assets/results/concat-confusion-normalized.webp" target="_blank" rel="noopener" aria-label="Open full-size Concatenation fusion normalized confusion matrix">
+                  <img src="Assignment3/report-assets/results/concat-confusion-normalized.webp" alt="Concatenation fusion row-normalized test confusion matrix. Diagonal cells give recall and all cells show percentages across three seeds." width="715" height="588" loading="lazy" decoding="async">
+                </a>
+              </div>
+              <figcaption class="figure-caption">Figure 15 · Test confusion counts and row-normalized percentages for concatenation fusion.</figcaption>
             </figure>
-
-            <figure id="figure-17" class="figure-card">
-              <a href="Assignment2/report-assets/full-confusion-normalized.webp"
-                target="_blank" rel="noopener"
-                aria-label="Open full-size fully fine-tuned ResNet-18 normalized confusion matrix">
-                <img src="Assignment2/report-assets/full-confusion-normalized.webp"
-                  alt="Fully fine-tuned ResNet-18 row-normalized test confusion matrix"
-                  loading="lazy" decoding="async">
-              </a>
-              <figcaption class="figure-caption">
-                Figure 17 · Fully fine-tuned ResNet-18 row-normalized confusion matrix. 
-              </figcaption>
-            </figure>
+            <p>Mean recall improves over text-only in all five classes, including Infrastructure and utility damage from 72.0% to 86.0% and Other relevant information from 72.8% to 84.3%. Affected individuals remains the hardest class. The model sends 33.3% of those pairs to Infrastructure and utility damage, compared with 1.2% in the reverse direction.</p>
           </div>
         </details>
 
-        <p>
-          Dairy product has the lowest mean recall and F1-score across all three
-          configurations, while Vegetable/Fruit is comparatively well recognized.
-          Both ResNet-18 configurations perform strongly on Noodles/Pasta and Soup.
-          Full fine-tuning improves mean F1 for every class relative to the frozen
-          backbone, although Dairy product and Bread remain comparatively difficult.
-        </p>
+        <details class="report-model" id="metrics-cross-attn" open>
+          <summary>Bidirectional multi-head cross-attention</summary>
+          <div class="report-model-content">
+            <div class="mandatory-table-wrap" role="region" aria-labelledby="table-18-caption" tabindex="0">
+              <table id="table-18" class="mandatory-models-table report-table">
+                <caption id="table-18-caption">Table 18 · Cross-attention per-class test metrics</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Class (support)</th>
+                    <th scope="col">One-vs-rest<br>accuracy (%)</th>
+                    <th scope="col">Precision<br>(%)</th>
+                    <th scope="col">Recall<br>(%)</th>
+                    <th scope="col">F1<br>(%)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Affected individuals (9)</th>
+                    <td><strong>98.71</strong> &plusmn; 0.24</td><td><u>33.89</u> &plusmn; 12.06</td><td><u>40.74</u> &plusmn; 16.97</td><td><u>36.93</u> &plusmn; 14.02</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Infrastructure and utility damage (81)</th>
+                    <td>97.73 &plusmn; 0.87</td><td>85.35 &plusmn; 9.14</td><td><strong>89.71</strong> &plusmn; 2.57</td><td><strong>87.21</strong> &plusmn; 3.94</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Rescue, volunteering, or donation effort (125)</th>
+                    <td>93.57 &plusmn; 0.40</td><td>71.44 &plusmn; 2.12</td><td>85.07 &plusmn; 3.61</td><td>77.61 &plusmn; 1.37</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Other relevant information (235)</th>
+                    <td>92.17 &plusmn; 0.34</td><td>86.53 &plusmn; 5.10</td><td>81.42 &plusmn; 6.92</td><td>83.61 &plusmn; 1.58</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="white-space: normal;">Not humanitarian (504)</th>
+                    <td><u>86.02</u> &plusmn; 0.32</td><td><strong>88.32</strong> &plusmn; 3.26</td><td>84.99 &plusmn; 3.94</td><td>86.52 &plusmn; 0.51</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Cross-attention achieves the highest mean F1 on Rescue, volunteering, or donation effort at 77.61 &plusmn; 1.37%. Affected individuals falls to 36.93 &plusmn; 14.02% F1 from 51.75 &plusmn; 4.32% with concatenation. That 14.82-point gap on one class contributes about 3 points to the five-class Macro-F1 gap.</p>
+            <figure id="figure-16" class="figure-card">
+              <div class="report-figure-grid">
+                <a href="Assignment3/report-assets/results/cross-attn-confusion-counts.webp" target="_blank" rel="noopener" aria-label="Open full-size Cross-attention confusion counts">
+                  <img src="Assignment3/report-assets/results/cross-attn-confusion-counts.webp" alt="Cross-attention test confusion counts by true and predicted class. Each cell is the mean count and standard deviation across three seeds." width="718" height="588" loading="lazy" decoding="async">
+                </a>
+                <a href="Assignment3/report-assets/results/cross-attn-confusion-normalized.webp" target="_blank" rel="noopener" aria-label="Open full-size Cross-attention normalized confusion matrix">
+                  <img src="Assignment3/report-assets/results/cross-attn-confusion-normalized.webp" alt="Cross-attention row-normalized test confusion matrix. Diagonal cells give recall and all cells show percentages across three seeds." width="717" height="588" loading="lazy" decoding="async">
+                </a>
+              </div>
+              <figcaption class="figure-caption">Figure 16 · Test confusion counts and row-normalized percentages for cross-attention.</figcaption>
+            </figure>
+            <p>Compared with concatenation, recall rises to 89.7% on Infrastructure and utility damage and 85.1% on Rescue, volunteering, or donation effort. It falls to 85.0% on Not humanitarian and 40.7% on Affected individuals. The latter has a 17.0-point standard deviation across seeds.</p>
+          </div>
+        </details>
 
-        <p>
-          One-vs-rest accuracy includes true negatives and can remain high even when
-          a class has low recall. For example, SimpleCNN achieves 95.38% one-vs-rest
-          accuracy for Dairy product but only 18.82% recall. Precision, recall,
-          F1-score, and directional confusion rates should therefore be considered
-          together when assessing class-specific performance.
-        </p>
+        <p>Affected individuals has the lowest F1 and recall in every configuration. It has just nine test pairs, so one more correct prediction changes recall by about 11.1 percentage points in an individual run. The high one-vs-rest accuracy for this class reflects the large number of pairs from the other classes.</p>
+
         <h3 id="prediction-examples">4. Qualitative results</h3>
         <p>These examples come from the Food-11 test set and use each model’s validation-selected checkpoint for training seed 42. Examples were selected separately for each model. Difficult-but-correct examples have small gaps between their two highest softmax scores. Select any figure to open the full-size image.</p>
 
