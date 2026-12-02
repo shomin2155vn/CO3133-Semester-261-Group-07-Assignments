@@ -1,0 +1,13 @@
+{
+  "n_configurations": 5,
+  "n_seeds": 3,
+  "total_runs": 15,
+  "total_epochs": 750,
+  "train_validation_feature_extraction_s": 96.40013908000014,
+  "all_runs_training_s": 298.34208545500144,
+  "all_runs_validation_s": 34.2632359789975,
+  "all_runs_training_wall_s_including_checkpoints": 366.69516074499995,
+  "mean_all_config_training_val_s_per_seed": 110.86844047799964,
+  "test_feature_extraction_s": 12.618589905000022,
+  "all_runs_test_head_inference_s": 0.7274319440002728
+}

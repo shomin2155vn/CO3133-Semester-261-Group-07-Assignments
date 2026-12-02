@@ -1,0 +1,23 @@
+# Exact dependency versions exported for CrisisMMD Assignment 3 reproduction.
+# Pipeline version: crisismmd-humanitarian-5cfg-3seeds-50ep-fp32-lrp-ca128
+# Dataset: pranitchawla/crisismmd-mteb (humanitarian) @ a935fda3cee8a5250746a8d1d6278214d615cc89
+# Split SHA-256: 8424141921fc97669b9bc7654105f3fe4e64645967faffb6e60dd1fe7affdc08
+# Python: 3.13.16 | Platform: Linux-6.6.159+-x86_64-with-glibc2.39
+# Hardware: Tesla T4 | CUDA build: 13.0 | cuDNN: 92800
+--extra-index-url https://download.pytorch.org/whl/cu130
+torch==2.14.1+cu130
+torchvision==0.29.1+cu130
+transformers==5.22.1
+tokenizers==0.23.3
+datasets==4.8.5
+scikit-learn==1.6.1
+numpy==2.4.6
+pandas==2.2.3
+scipy==1.16.3
+pillow==11.3.0
+ImageHash==4.3.2
+PyWavelets==1.10.0
+ftfy==6.3.1
+matplotlib==3.10.0
+tqdm==4.67.3
+ipython==7.34.0

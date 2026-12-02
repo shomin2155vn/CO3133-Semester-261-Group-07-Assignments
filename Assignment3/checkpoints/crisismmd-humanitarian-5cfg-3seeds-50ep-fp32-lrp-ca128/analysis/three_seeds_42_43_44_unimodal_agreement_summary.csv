@@ -1,0 +1,6 @@
+group,subgroup,pairs,share_%,concat_fusion_acc_%,cross_attn_fusion_acc_%
+Support,Both Correct,603.67 ± 8.14,63.28 ± 0.85,98.46 ± 0.56,95.75 ± 0.97
+Support,Consistent Wrong,49.00 ± 2.00,5.14 ± 0.21,9.48 ± 1.99,22.53 ± 2.96
+Conflict,Image Only Correct,123.33 ± 4.04,12.93 ± 0.42,60.52 ± 1.12,67.78 ± 3.32
+Conflict,Text Only Correct,156.00 ± 6.56,16.35 ± 0.69,81.80 ± 2.53,77.10 ± 3.81
+Conflict,Divergent Wrong,22.00 ± 2.00,2.31 ± 0.21,31.72 ± 1.67,42.27 ± 9.39

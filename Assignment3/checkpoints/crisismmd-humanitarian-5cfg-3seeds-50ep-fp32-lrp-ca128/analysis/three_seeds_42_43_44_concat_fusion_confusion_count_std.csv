@@ -1,0 +1,6 @@
+true_class,affected_individuals,infrastructure_and_utility_damage,rescue_volunteering_or_donation_effort,other_relevant_information,not_humanitarian
+affected_individuals,0.5773502691896258,0.0,0.5773502691896258,0.0,0.0
+infrastructure_and_utility_damage,0.0,0.5773502691896257,0.0,0.0,0.5773502691896257
+rescue_volunteering_or_donation_effort,0.0,0.5773502691896258,4.932882862316247,0.5773502691896258,5.196152422706632
+other_relevant_information,0.0,0.0,0.5773502691896258,3.0,3.511884584284246
+not_humanitarian,0.5773502691896257,0.5773502691896258,2.0,2.5166114784235836,5.033222956847167

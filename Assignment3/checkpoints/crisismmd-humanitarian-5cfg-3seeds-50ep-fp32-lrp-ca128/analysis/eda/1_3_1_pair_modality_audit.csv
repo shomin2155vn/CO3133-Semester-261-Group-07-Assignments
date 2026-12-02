@@ -1,0 +1,5 @@
+split,source_pairs,unique_tweets,readable_images,raw_empty_tweets,usable_pairs,multi_image_tweets,missing_or_unreadable_images
+train,6126,5263,6126,0,6126,545,0
+validation,998,998,998,0,998,0,0
+test,955,955,955,0,955,0,0
+total,8079,7216,8079,0,8079,545,0

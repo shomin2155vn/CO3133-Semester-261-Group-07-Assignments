@@ -1,0 +1,6 @@
+class,accuracy_ovr,precision,recall,f1,support
+affected_individuals,0.9871 ± 0.0024,0.3389 ± 0.1206,0.4074 ± 0.1697,0.3693 ± 0.1402,9
+infrastructure_and_utility_damage,0.9773 ± 0.0087,0.8535 ± 0.0914,0.8971 ± 0.0257,0.8721 ± 0.0394,81
+rescue_volunteering_or_donation_effort,0.9357 ± 0.0040,0.7144 ± 0.0212,0.8507 ± 0.0361,0.7761 ± 0.0137,125
+other_relevant_information,0.9217 ± 0.0034,0.8653 ± 0.0510,0.8142 ± 0.0692,0.8361 ± 0.0158,235
+not_humanitarian,0.8602 ± 0.0032,0.8832 ± 0.0326,0.8499 ± 0.0394,0.8652 ± 0.0051,504

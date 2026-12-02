@@ -1,0 +1,3 @@
+Population,Texts,Mean,Median,Minimum,95th pct.,Maximum
+All training pairs,6126,13.97469800848841,14,4,20.0,26
+Unique training tweets,5263,13.895496864905947,14,4,20.0,26

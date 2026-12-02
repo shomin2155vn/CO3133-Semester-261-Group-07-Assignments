@@ -1,0 +1,6 @@
+class,support,ovr_acc_%,precision_%,recall_%,f1_%
+affected_individuals,9,98.71 ± 0.24,33.89 ± 12.06,40.74 ± 16.97,36.93 ± 14.02
+infrastructure_and_utility_damage,81,97.73 ± 0.87,85.35 ± 9.14,89.71 ± 2.57,87.21 ± 3.94
+rescue_volunteering_or_donation_effort,125,93.57 ± 0.40,71.44 ± 2.12,85.07 ± 3.61,77.61 ± 1.37
+other_relevant_information,235,92.17 ± 0.34,86.53 ± 5.10,81.42 ± 6.92,83.61 ± 1.58
+not_humanitarian,504,86.02 ± 0.32,88.32 ± 3.26,84.99 ± 3.94,86.52 ± 0.51
