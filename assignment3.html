@@ -108,19 +108,19 @@
               <tr>
                 <td>Hoàng Xuân Bách</td>
                 <td class="mono">2352082</td>
-                <td></td>
+                <td>EDA, Ablation Study</td>
                 <td><a href="https://github.com/bachkhmt" target="_blank" rel="noopener">bachkhmt</a></td>
               </tr>
               <tr>
                 <td>Nguyễn Việt Hùng</td>
                 <td class="mono">2352424</td>
-                <td></td>
+                <td>Modelling,Error Analysis</td>
                 <td><a href="https://github.com/taro1026205" target="_blank" rel="noopener">taro1026205</a></td>
               </tr>
               <tr>
                 <td>Lê Nguyễn Gia Phúc</td>
                 <td class="mono">2352931</td>
-                <td></td>
+                <td>Methodology, Training, Reproducibility</td>
                 <td><a href="https://github.com/shomin2155vn" target="_blank" rel="noopener">shomin2155vn</a></td>
               </tr>
             </tbody>
@@ -142,7 +142,7 @@
       <p>Each raw input is one <em>image–tweet pair</em>: the English tweet text (a string that may contain user mentions, hashtags, retweet markers and shortened URLs) and one image attached to that tweet, with variable width and height. Each row also carries metadata (<code>event_name</code>, <code>tweet_id</code>, <code>image_id</code>) that is not used as a model input. The published training images have a median width of 900 pixels, a median height of 675 pixels and a median width-to-height ratio of 1.37.</p>
       <ul>
         <li><strong>Image.</strong> Each image is converted to RGB and corrected for its EXIF orientation. Its longer side is resized to 224 pixels with the aspect ratio preserved. The resized image is centred on a black 224 × 224 canvas, so the full image content, including details near the borders, is kept. The same deterministic preprocessing is applied to all splits, without data augmentation. After ImageNet channel normalization, the image input is a floating-point tensor <code>x<sup>img</sup> &isin; ℝ<sup>3&times;224&times;224</sup></code> in channel-first order.</li>
-        <li><strong>Text.</strong> Each tweet is cleaned by repairing text-encoding errors and HTML entities, removing URLs, user mentions and leading retweet markers, stripping the <code>#</code> symbol while keeping hashtag words and consolidating whitespace. The cleaning rules retain numbers and negations. Cleaning reduces the mean tweet length from 13.93 to 11.93 words and the median from 14 to 12 words. The cleaned text is tokenized with the <code>distilbert-base-uncased</code> tokenizer, with padding and truncation to a fixed length of 64 tokens including special tokens, giving <code>x<sup>txt</sup> &isin; {0, …, |V| &minus; 1}<sup>L</sup></code> with <code>L &le; 64</code> and an accompanying attention mask.</li>
+        <li><strong>Text.</strong> Each tweet is cleaned by repairing text-encoding errors and HTML entities, removing URLs, user mentions and leading retweet markers, stripping the <code>#</code> symbol while keeping hashtag words and consolidating whitespace. The cleaning rules retain numbers and negations. Cleaning reduces the mean tweet length from 13.93 to 11.93 words and the median from 14 to 12 words. The cleaned text is tokenized with the <code>distilbert-base-uncased</code> tokenizer, with padding and truncation to a fixed length of 64 tokens including special tokens, giving <code>x<sup>txt</sup> &isin; {0, …, |V| &minus; 1}<sup>L</sup></code> with <code>L = 64</code> and an accompanying attention mask.</li>
       </ul>
       <p>The model input is the pair <code>x = (x<sup>img</sup>, x<sup>txt</sup>)</code>. The image-only and text-only formulations use a single component of <code>x</code>.</p>
 
@@ -191,7 +191,7 @@
       </div>
 
       <h4>Collection and labeling pipeline</h4>
-      <p>In CrisisMMD, the image and the text of each tweet were annotated independently. The <code>humanitarian</code> configuration retains only the rows that belong to the official <code>text_img_agreed_lab</code> splits, in which the independently assigned image and tweet labels are identical. This filter checks agreement between modalities. Inter-annotator agreement measures how consistently annotators label the same modality. The benchmark of <a href="https://arxiv.org/abs/2004.11838" target="_blank" rel="noopener">Ofli et al. (2020)</a> consolidated eight categories into five. It combined injured or dead people with missing or found people under affected individuals and grouped vehicle damage under infrastructure and utility damage. The dataset keeps the original split membership and renames <code>dev</code> to <code>validation</code>. The dataset builder verifies that no image ID or tweet ID crosses splits and that every included image decodes fully.</p>
+      <p>In CrisisMMD, the image and the text of each tweet were annotated independently. The <code>humanitarian</code> configuration retains only the rows that belong to the official <code>text_img_agreed_lab</code> splits, in which the independently assigned image and tweet labels are identical. This filter checks agreement between modalities. Inter-annotator agreement measures how consistently annotators label the same modality. The benchmark of <a href="https://arxiv.org/abs/2004.11838" target="_blank" rel="noopener">Ofli et al. (2020)</a> consolidated eight categories into five. It combined injured or dead people with missing or found people under affected individuals and grouped vehicle damage under infrastructure and utility damage. The dataset keeps the original split membership</p>
       <p>Each row is one image–tweet pair with six fields: <code>image</code>, <code>text</code>, <code>label</code>, <code>event_name</code>, <code>tweet_id</code> and <code>image_id</code>. A tweet with several attached images yields several rows that share the same <code>tweet_id</code> and text but differ in <code>image_id</code>. The <code>event_name</code> field identifies one of seven disasters: Hurricanes Harvey, Irma and Maria, the Mexico and Iraq–Iran earthquakes, the California wildfires and the Sri Lanka floods. The five classes are “affected individuals”, “infrastructure and utility damage”, “rescue, volunteering, or donation effort”, “other relevant information” and “not humanitarian”. A post can contain several kinds of humanitarian content, so a single class label simplifies it.</p>
 
       <h4>Sample counts and annotation format</h4>
@@ -231,11 +231,10 @@
 
       <h4>Storage size and memory footprint</h4>
       <p>The dataset metadata report two sizes for the humanitarian configuration. The compressed Parquet download totals 860,962,496 bytes (about 861 MB). It consists of two training shards of about 352 MB and 314 MB, a validation file of about 101 MB and a test file of about 94 MB. The uncompressed Arrow data total 953,525,218 bytes (about 954 MB). The training, validation and test splits account for 758.4 MB, 100.7 MB and 94.4 MB respectively. Images stay encoded in both formats and account for most of the storage. The average stored image–tweet pair uses about 107–118 KB.</p>
-      <p>After resizing and padding, each image contains 3 × 224 × 224 = 150,528 values. This requires 147 KiB in an 8-bit representation or 588 KiB as an FP32 tensor. Storing all 6,002 retained training images in FP32 would take about 3.37 GiB. Storing all 7,940 retained images would take about 4.45 GiB. A tweet has at most 64 token IDs and takes up negligible space by comparison. Images are decoded and transformed one batch at a time. A feature-extraction batch of 32 images occupies about 18.4 MiB for the FP32 input tensor before encoder activations. The pooled representations used by the unimodal and concatenation heads contain 512 values per image and 768 per tweet. A training batch of 128 pairs of cached features uses 640 KiB in FP32. These pooled features use about 38.8 MiB of CPU memory for all 7,940 retained pairs. The cross-attention head caches patch and token sequences as well.</p>
-
+      
       <h4 id="dataset-bias-and-limitations">Dataset bias and limitations</h4>
       <ul class="pipeline-notes-list">
-        <li><strong>Class imbalance.</strong> <em>Not humanitarian</em> accounts for 53.09% of the published training pairs and 53.08% of the retained training pairs. It has about 45.8 times as many published training pairs as <em>affected individuals</em> (3,252 vs. 71) and about 44.9 times as many after duplicate removal (3,186 vs. 71). Predicting the majority class for every test pair would already give 52.77% accuracy on the published test split (504/955) and 52.83% on the retained test split (504/954). The validation and test splits contain only 9 <em>affected individuals</em> pairs each, so one additional correct prediction changes the recall of this class by about 11 percentage points. The majority class dominates accuracy. Class-averaged measures such as macro-F1 are more informative.</li>
+        <li><strong>Class imbalance.</strong> <em>Not humanitarian</em> accounts for 53.09% of the published training pairs and 53.08% of the retained training pairs. It has about 45.8 times as many published training pairs as <em>affected individuals</em> (3,252 vs. 71) and about 44.9 times as many after duplicate removal (3,186 vs. 71). Predicting the majority class for every test pair would already give 52.77% accuracy on the published test split (504/955) and 52.83% on the retained test split (504/954). The validation and test splits contain only 9 <em>affected individuals</em> pairs each, so one additional correct prediction changes the recall of this class by about 11%. The majority class dominates accuracy. Class-averaged measures such as macro-F1 are more informative.</li>
         <li><strong>Broad and overlapping categories.</strong> <em>Other relevant information</em> is a catch-all class. Damage, rescue and affected people often appear in the same post even though each pair carries one label.</li>
         <li><strong>Agreed-label selection bias.</strong> Only pairs whose text and image labels coincide are kept, so the benchmark under-represents ambiguous posts and cases where one modality is uninformative. Evaluation on this subset may overstate performance on the full tweet stream.</li>
         <li><strong>Event and platform bias.</strong> All data come from English tweets about seven disaster events. Hurricanes Maria (2,228 pairs), Harvey (1,954) and Irma (1,848) together contribute 6,030 of the 8,079 pairs (74.6%), whereas the Sri Lanka floods (726), Mexico earthquake (585), California wildfires (511) and Iraq–Iran earthquake (227) contribute the remaining 25.4%. All seven events appear in every split, so the test measures performance on events also represented in training. Event-specific vocabulary and visual cues may transfer poorly to other disasters, regions, languages or platforms.</li>
@@ -247,7 +246,7 @@
     <p>All 8,079 source images decoded successfully. Every tweet was non-empty before and after cleaning. We kept the original split of each retained record without random or stratified repartitioning.</p>
     <div class="mandatory-table-wrap" role="region" aria-labelledby="eda-pair-audit-caption" tabindex="0">
       <table id="eda-pair-audit" class="mandatory-models-table report-table">
-        <caption class="table-caption" id="eda-pair-audit-caption">Table 4c · Pair and missing-modality audit on the published splits</caption>
+        <caption class="table-caption" id="eda-pair-audit-caption">Table 4a · Pair and missing-modality audit on the published splits</caption>
         <thead>
           <tr><th scope="col">Split</th><th scope="col">Source pairs</th><th scope="col">Unique tweets</th><th scope="col">Multi-image tweets</th><th scope="col">Missing or unreadable images</th><th scope="col">Empty raw tweets</th><th scope="col">Usable pairs</th></tr>
         </thead>
@@ -263,7 +262,7 @@
     <h4>Class distribution</h4>
     <div class="mandatory-table-wrap" role="region" aria-label="Original class counts by partition" tabindex="0">
       <table class="members">
-        <caption style="text-align:left; padding:12px 16px;">Table 4a · Original class counts by partition</caption>
+        <caption style="text-align:left; padding:12px 16px;">Table 4b · Original class counts by partition</caption>
         <thead>
           <tr><th scope="col">Class</th><th scope="col">Train</th><th scope="col">Validation</th><th scope="col">Test</th><th scope="col">Total</th></tr>
         </thead>
@@ -284,7 +283,7 @@
     </figure>
     <div class="mandatory-table-wrap" role="region" aria-label="Final class counts by partition" tabindex="0">
       <table class="members">
-        <caption style="text-align:left; padding:12px 16px;">Table 4b · Final class counts by partition</caption>
+        <caption style="text-align:left; padding:12px 16px;">Table 4c · Final class counts by partition</caption>
         <thead>
           <tr><th scope="col">Class</th><th scope="col">Train</th><th scope="col">Validation</th><th scope="col">Test</th><th scope="col">Total</th></tr>
         </thead>
@@ -298,7 +297,7 @@
         </tbody>
       </table>
     </div>
-    <p>Both validation and test contain only nine true Affected individuals examples. As a result, a single additional correct decision changes recall for that class by approximately 11.11 percentage points. The majority-only baseline reaches 52.77% accuracy and 13.82% Macro-F1 on the 955 published test pairs. On the 954 retained test pairs it reaches 52.83% accuracy and 13.83% Macro-F1.</p>
+    <p>Both validation and test contain only nine true Affected individuals examples. As a result, a single additional correct decision changes recall for that class by approximately 11.11%. The majority-only baseline reaches 52.77% accuracy and 13.82% Macro-F1 on the 955 published test pairs. On the 954 retained test pairs it reaches 52.83% accuracy and 13.83% Macro-F1.</p>
     <h4>Input size and aspect ratio</h4>
     <p>The 6,126 published training pairs contain 2,477 distinct image resolutions. Widths span 54–1,200 pixels and heights span 19–1,200 pixels. Median width and height are 900 and 675 pixels respectively, with a median width-to-height ratio of 1.37.</p>
     <div class="mandatory-table-wrap" role="region" aria-labelledby="eda-train-resolutions-caption" tabindex="0">
@@ -492,15 +491,14 @@
       <li><strong>Tokenization:</strong> The uncased DistilBERT WordPiece tokenizer pads or truncates every sequence to 64 tokens including special tokens. The attention mask identifies padding.</li>
     </ul>
     <pre style="white-space: pre-wrap;"><samp>Feature extraction (up to 32 pairs)
-    image: [B, 3, 224, 224], float32
+    image: [B, 3, 224, 224]
     text IDs and mask: [B, 64]
 
     Head training (up to 128 pairs)
-    image feature: [B, 512], float32, if active
-    text feature: [B, 768], float32, if active
+    image feature: [B, 512]
+    text feature: [B, 768]
     cross-attention uses image patches [B, 49, 512] and text tokens [B, 64, 768] with a [B, 64] mask
     class index: [B], int64</samp></pre>
-    <p>Frozen features, not decoded images or token IDs, are loaded during training. Datatype, modality and batch shapes matter when interpreting the measured head timing.</p>
     </section>
 
     <section id="methodology">
@@ -518,9 +516,9 @@
         <p><strong>ResNet-18.</strong> The ImageNet-1K pretrained backbone receives normalized 3 × 224 × 224 images. Global average pooling yields a 512-dimensional vector, while the final residual stage provides a 7 × 7 grid of 512-channel patches for cross-attention.</p>
         <p><strong>DistilBERT.</strong> The uncased model returns a 64 × 768 sequence of contextual token vectors. Masked mean pooling over valid positions produces a 768-dimensional vector. Cross-attention keeps the full sequence and uses the mask to exclude padding from attention and text pooling.</p>
         <h3 id="baseline-main-methods">Baseline and main methods</h3>
-        <div class="mandatory-table-wrap" role="region" aria-labelledby="table-10-caption" tabindex="0">
-          <table id="table-10" class="mandatory-models-table report-table">
-            <caption class="table-caption" id="table-10-caption">Table 10 · CrisisMMD Humanitarian model configurations</caption>
+        <div class="mandatory-table-wrap" role="region" aria-labelledby="table-9-caption" tabindex="0">
+          <table id="table-9" class="mandatory-models-table report-table">
+            <caption class="table-caption" id="table-9-caption">Table 9 · CrisisMMD Humanitarian model configurations</caption>
             <thead>
               <tr><th scope="col">Configuration</th><th scope="col">Head architecture</th><th scope="col">Cached input</th><th scope="col">Role</th><th scope="col">Total / trainable parameters</th></tr>
             </thead>
@@ -535,9 +533,9 @@
         <p>Concatenation first pools each modality and then joins the two projected vectors. Cross-attention adds a learned spatial embedding to image patches. Each stream queries the other before passing through residual feed-forward layers. The head averages image patches, takes a masked mean over text tokens and joins the pooled vectors for classification.</p>
 
         <h3 id="training-hyperparameters">Training and optimization</h3>
-        <div class="mandatory-table-wrap" role="region" aria-labelledby="table-11-caption" tabindex="0">
-          <table id="table-11" class="mandatory-models-table report-table">
-            <caption class="table-caption" id="table-11-caption">Table 11 · Training and optimization settings</caption>
+        <div class="mandatory-table-wrap" role="region" aria-labelledby="table-10-caption" tabindex="0">
+          <table id="table-10" class="mandatory-models-table report-table">
+            <caption class="table-caption" id="table-10-caption">Table 10 · Training and optimization settings</caption>
             <thead>
               <tr><th scope="col">Setting</th><th scope="col">Value</th></tr>
             </thead>
@@ -549,16 +547,16 @@
               <tr><th scope="row">Batch sizes</th><td style="white-space: normal; min-width: 12rem;">Feature extraction uses 32 pairs. Cached-head training, validation and test evaluation use 128 pairs with <code>num_workers=0</code>.</td></tr>
               <tr><th scope="row">Budget and seeds</th><td style="white-space: normal; min-width: 12rem;">50 epochs per run with seeds 42, 43 and 44. Training shuffles examples per seed. Validation and test preserve split order.</td></tr>
               <tr><th scope="row">Checkpoint</th><td style="white-space: normal; min-width: 12rem;">Highest validation Macro-F1. The earliest epoch wins ties.</td></tr>
-              <tr><th scope="row">Hardware and precision</th><td style="white-space: normal; min-width: 12rem;">NVIDIA Tesla T4, FP32, PyTorch 2.14.1+cu130, TorchVision 0.29.1+cu130 and Transformers 5.22.1.</td></tr>
+              <tr><th scope="row">Hardware and precision</th><td style="white-space: normal; min-width: 12rem;">NVIDIA Tesla T4 GPU, Python 3.13.16, PyTorch 2.14.1+cu130, TorchVision 0.29.1+cu130, Transformers 5.22.1, NumPy 2.4.6, pandas 2.2.3, Pillow 11.3.0, and scikit-learn 1.6.1.</td></tr>
             </tbody>
           </table>
         </div>
 
         <h3 id="controlled-comparisons">Experimental design</h3>
         <p>Test Macro-F1 gives equal weight to all five classes. We also report top-1 accuracy, Macro-Precision, Macro-Recall, cross-entropy loss, per-class metrics and computational cost. Timing uses the cached-feature heads. Head training time includes the validation passes.</p>
-        <div class="mandatory-table-wrap" role="region" aria-labelledby="table-12-caption" tabindex="0">
-          <table id="table-12" class="mandatory-models-table report-table">
-            <caption class="table-caption" id="table-12-caption">Table 12 · Controlled comparisons</caption>
+        <div class="mandatory-table-wrap" role="region" aria-labelledby="table-11-caption" tabindex="0">
+          <table id="table-11" class="mandatory-models-table report-table">
+            <caption class="table-caption" id="table-11-caption">Table 11 · Controlled comparisons</caption>
             <thead>
               <tr><th scope="col">Experiment</th><th scope="col">Configurations</th><th scope="col">What varies</th><th scope="col">Test criterion</th></tr>
             </thead>
@@ -577,8 +575,7 @@
 
         <h3 class="section-title" id="training-behavior">Training Behavior</h3>
         <p>Training metrics aggregate predictions made as the head weights are updated batch by batch. Validation uses the weights at the end of each epoch. Both splits use cached FP32 features from frozen encoders. Head dropout is active during training only.</p>
-
-        <details class="report-model" id="method-image-only" open>
+        <p>Across all four configurations, overfitting emerges after validation loss reaches its minimum early. While the three pooled heads keep validation-loss drift moderate, <code>cross_attn_fusion</code> memorizes the training split fastest and shows by far the steepest overfitting gap across seeds.</p>        <details class="report-model" id="method-image-only" open>
           <summary>Image-only baseline</summary>
           <div class="report-model-content">
             <p>Training loss falls to 0.32–0.35 while validation loss levels off near 0.69–0.71. The selected checkpoints reach 56.44 &plusmn; 0.49% validation Macro-F1, with validation accuracy around 74–76%. The gap widens as the head continues to fit the training set. The selected epochs for seeds 42, 43 and 44 are 40, 33 and 6, respectively.</p>
@@ -633,9 +630,9 @@
         <h3 id="quantitative-results">Quantitative Results</h3>
         <p>Macro-F1 is the primary test metric. Bold values mark the highest means for predictive scores and the lowest mean for loss. Scroll wide tables horizontally to see all columns.</p>
 
-        <div class="mandatory-table-wrap" role="region" aria-labelledby="table-13-caption" tabindex="0">
-          <table id="table-13" class="mandatory-models-table report-table">
-            <caption id="table-13-caption">Table 13 · CrisisMMD test performance</caption>
+        <div class="mandatory-table-wrap" role="region" aria-labelledby="table-12-caption" tabindex="0">
+          <table id="table-12" class="mandatory-models-table report-table">
+            <caption id="table-12-caption">Table 12 · CrisisMMD test performance</caption>
             <thead>
               <tr>
                 <th scope="col">Model</th>
@@ -667,11 +664,11 @@
           </table>
         </div>
 
-        <p>Concatenation leads with a test Macro-F1 of <strong>77.27 &plusmn; 0.52%</strong> and an accuracy of 84.73 &plusmn; 0.37%. It improves Macro-F1 over text-only by 5.82 percentage points and over image-only by about 19.3 points. Cross-attention also beats both unimodal baselines. Its mean Macro-F1 is about 2.9 points lower than concatenation and varies more across seeds, with a standard deviation of 3.40 points.</p>
+        <p>Concatenation leads with a test Macro-F1 of <strong>77.27 &plusmn; 0.52%</strong> and an accuracy of 84.73 &plusmn; 0.37%. It improves Macro-F1 over text-only by 5.82% and over image-only by 19.29%. Cross-attention also beats both unimodal baselines. Its mean Macro-F1 is 2.90% lower than concatenation and varies more across seeds, with a standard deviation of 3.40%.</p>
 
-        <div class="mandatory-table-wrap" role="region" aria-labelledby="table-14-caption" tabindex="0">
-          <table id="table-14" class="mandatory-models-table report-table">
-            <caption id="table-14-caption">Table 14 · Model size and computational cost</caption>
+        <div class="mandatory-table-wrap" role="region" aria-labelledby="table-13-caption" tabindex="0">
+          <table id="table-13" class="mandatory-models-table report-table">
+            <caption id="table-13-caption">Table 13 · Model size and computational cost</caption>
             <thead>
               <tr>
                 <th scope="col">Model</th>
@@ -712,9 +709,9 @@
         <details class="report-model" id="metrics-image-only" open>
           <summary>Image-only baseline</summary>
           <div class="report-model-content">
-            <div class="mandatory-table-wrap" role="region" aria-labelledby="table-15-caption" tabindex="0">
-              <table id="table-15" class="mandatory-models-table report-table">
-                <caption id="table-15-caption">Table 15 · Image-only per-class test metrics</caption>
+            <div class="mandatory-table-wrap" role="region" aria-labelledby="table-14-caption" tabindex="0">
+              <table id="table-14" class="mandatory-models-table report-table">
+                <caption id="table-14-caption">Table 14 · Image-only per-class test metrics</caption>
                 <thead>
                   <tr>
                     <th scope="col">Class (support)</th>
@@ -767,9 +764,9 @@
         <details class="report-model" id="metrics-text-only" open>
           <summary>Text-only baseline</summary>
           <div class="report-model-content">
-            <div class="mandatory-table-wrap" role="region" aria-labelledby="table-16-caption" tabindex="0">
-              <table id="table-16" class="mandatory-models-table report-table">
-                <caption id="table-16-caption">Table 16 · Text-only per-class test metrics</caption>
+            <div class="mandatory-table-wrap" role="region" aria-labelledby="table-15-caption" tabindex="0">
+              <table id="table-15" class="mandatory-models-table report-table">
+                <caption id="table-15-caption">Table 15 · Text-only per-class test metrics</caption>
                 <thead>
                   <tr>
                     <th scope="col">Class (support)</th>
@@ -803,7 +800,7 @@
                 </tbody>
               </table>
             </div>
-            <p>Text-only improves mean F1 over image-only in four of the five classes. Affected individuals rises from 0.00% to 53.07% and Rescue, volunteering, or donation effort gains 11.07 percentage points. Image-only retains higher F1 on Other relevant information and higher recall on Infrastructure and utility damage.</p>
+            <p>Text-only improves mean F1 over image-only in four of the five classes. Affected individuals rises from 0.00% to 53.07% and Rescue, volunteering, or donation effort gains 11.07%. Image-only retains higher F1 on Other relevant information and higher recall on Infrastructure and utility damage.</p>
             <figure id="figure-14" class="figure-card">
               <div class="report-figure-grid">
                 <a href="Assignment3/report-assets/results/text-only-confusion-counts.webp" target="_blank" rel="noopener" aria-label="Open full-size Text-only confusion counts">
@@ -822,9 +819,9 @@
         <details class="report-model" id="metrics-concat" open>
           <summary>Feature-level concatenation</summary>
           <div class="report-model-content">
-            <div class="mandatory-table-wrap" role="region" aria-labelledby="table-17-caption" tabindex="0">
-              <table id="table-17" class="mandatory-models-table report-table">
-                <caption id="table-17-caption">Table 17 · Concatenation fusion per-class test metrics</caption>
+            <div class="mandatory-table-wrap" role="region" aria-labelledby="table-16-caption" tabindex="0">
+              <table id="table-16" class="mandatory-models-table report-table">
+                <caption id="table-16-caption">Table 16 · Concatenation fusion per-class test metrics</caption>
                 <thead>
                   <tr>
                     <th scope="col">Class (support)</th>
@@ -858,7 +855,7 @@
                 </tbody>
               </table>
             </div>
-            <p>Concatenation improves mean F1 over image-only in all five classes and over text-only in four. The largest gains over text-only are 16.27 percentage points for Infrastructure and utility damage and 8.00 points for Other relevant information.</p>
+            <p>Concatenation improves mean F1 over image-only in all five classes and over text-only in four. The largest gains over text-only are 16.27% for Infrastructure and utility damage and 8.00% for Other relevant information.</p>
             <figure id="figure-15" class="figure-card">
               <div class="report-figure-grid">
                 <a href="Assignment3/report-assets/results/concat-confusion-counts.webp" target="_blank" rel="noopener" aria-label="Open full-size Concatenation fusion confusion counts">
@@ -877,9 +874,9 @@
         <details class="report-model" id="metrics-cross-attn" open>
           <summary>Bidirectional multi-head cross-attention</summary>
           <div class="report-model-content">
-            <div class="mandatory-table-wrap" role="region" aria-labelledby="table-18-caption" tabindex="0">
-              <table id="table-18" class="mandatory-models-table report-table">
-                <caption id="table-18-caption">Table 18 · Cross-attention per-class test metrics</caption>
+            <div class="mandatory-table-wrap" role="region" aria-labelledby="table-17-caption" tabindex="0">
+              <table id="table-17" class="mandatory-models-table report-table">
+                <caption id="table-17-caption">Table 17 · Cross-attention per-class test metrics</caption>
                 <thead>
                   <tr>
                     <th scope="col">Class (support)</th>
@@ -913,7 +910,7 @@
                 </tbody>
               </table>
             </div>
-            <p>Cross-attention achieves the highest mean F1 on Rescue, volunteering, or donation effort at 77.61 &plusmn; 1.37%. Affected individuals falls to 36.93 &plusmn; 14.02% F1 from 51.75 &plusmn; 4.32% with concatenation. That 14.82-point gap on one class contributes about 3 points to the five-class Macro-F1 gap.</p>
+            <p>Cross-attention achieves the highest mean F1 on Rescue, volunteering, or donation effort at 77.61 &plusmn; 1.37%. Affected individuals falls to 36.93 &plusmn; 14.02% F1 from 51.75 &plusmn; 4.32% with concatenation. That 14.82% gap on one class contributes 2.96% to the five-class Macro-F1 gap.</p>
             <figure id="figure-16" class="figure-card">
               <div class="report-figure-grid">
                 <a href="Assignment3/report-assets/results/cross-attn-confusion-counts.webp" target="_blank" rel="noopener" aria-label="Open full-size Cross-attention confusion counts">
@@ -925,11 +922,11 @@
               </div>
               <figcaption class="figure-caption">Figure 16 · Test confusion counts and row-normalized percentages for cross-attention.</figcaption>
             </figure>
-            <p>Compared with concatenation, recall rises to 89.7% on Infrastructure and utility damage and 85.1% on Rescue, volunteering, or donation effort. It falls to 85.0% on Not humanitarian and 40.7% on Affected individuals. The latter has a 17.0-point standard deviation across seeds.</p>
+            <p>Compared with concatenation, recall rises to 89.7% on Infrastructure and utility damage and 85.1% on Rescue, volunteering, or donation effort. It falls to 85.0% on Not humanitarian and 40.7% on Affected individuals. The latter has a 17.0% standard deviation across seeds.</p>
           </div>
         </details>
 
-        <p>Affected individuals has the lowest F1 and recall in every configuration. It has just nine test pairs, so one more correct prediction changes recall by about 11.1 percentage points in an individual run. The high one-vs-rest accuracy for this class reflects the large number of pairs from the other classes.</p>
+        <p>Affected individuals has the lowest F1 and recall in every configuration. It has just nine test pairs, so one more correct prediction changes recall by about 11.1% in an individual run. The high one-vs-rest accuracy for this class reflects the large number of pairs from the other classes.</p>
 
         <h3 id="prediction-examples">Qualitative Results</h3>
         <p>These examples use the validation-selected checkpoint for seed 42 on the retained CrisisMMD test split. Examples were selected separately for each model. Small gaps between the two highest softmax scores indicate difficult cases. The panels show the paired image and tweet for context, including for the unimodal models. Select a panel to open it at full size.</p>
@@ -947,7 +944,7 @@
                   <img src="Assignment3/report-assets/qualitative/image-only-correct-2.webp" alt="Hurricane Maria damage correctly predicted as infrastructure and utility damage" width="552" height="431" loading="lazy" decoding="async">
                 </a>
               </div>
-              <figcaption class="figure-caption">Figure 18 · Predictions that match the reference label.</figcaption>
+              <figcaption class="figure-caption">Figure 17 · Predictions that match the reference label.</figcaption>
             </figure>
             <h4>Difficult but correct predictions</h4>
             <figure id="examples-image-only-difficult" class="figure-card">
@@ -959,7 +956,7 @@
                   <img src="Assignment3/report-assets/qualitative/image-only-difficult-2.webp" alt="People working near earthquake rubble correctly classified as rescue with a small score gap" width="582" height="422" loading="lazy" decoding="async">
                 </a>
               </div>
-              <figcaption class="figure-caption">Figure 19 · Correct predictions with small top-two softmax score gaps.</figcaption>
+              <figcaption class="figure-caption">Figure 18 · Correct predictions with small top-two softmax score gaps.</figcaption>
             </figure>
             <h4>Failure cases</h4>
             <figure id="examples-image-only-failures" class="figure-card">
@@ -971,7 +968,7 @@
                   <img src="Assignment3/report-assets/qualitative/image-only-failures-2.webp" alt="A UK rain-warning graphic misclassified as not humanitarian" width="575" height="425" loading="lazy" decoding="async">
                 </a>
               </div>
-              <figcaption class="figure-caption">Figure 20 · Incorrect predictions with their reference labels.</figcaption>
+              <figcaption class="figure-caption">Figure 19 · Incorrect predictions with their reference labels.</figcaption>
             </figure>
           </div>
         </details>
@@ -987,7 +984,7 @@
                   <img src="Assignment3/report-assets/qualitative/text-only-correct-1.webp" alt="Two correctly classified tweets about earthquake casualties and a damaged Puerto Rico dam" width="1126" height="420" loading="lazy" decoding="async">
                 </picture>
               </a>
-              <figcaption class="figure-caption">Figure 21 · Predictions that match the reference label.</figcaption>
+              <figcaption class="figure-caption">Figure 20 · Predictions that match the reference label.</figcaption>
             </figure>
             <h4>Difficult but correct predictions</h4>
             <figure id="examples-text-only-difficult" class="figure-card">
@@ -999,7 +996,7 @@
                   <img src="Assignment3/report-assets/qualitative/text-only-difficult-2.webp" alt="A tweet about California fire survivors and home losses narrowly classified as infrastructure damage" width="585" height="400" loading="lazy" decoding="async">
                 </a>
               </div>
-              <figcaption class="figure-caption">Figure 22 · Correct predictions with small top-two softmax score gaps.</figcaption>
+              <figcaption class="figure-caption">Figure 21 · Correct predictions with small top-two softmax score gaps.</figcaption>
             </figure>
             <h4>Failure cases</h4>
             <figure id="examples-text-only-failures" class="figure-card">
@@ -1011,7 +1008,7 @@
                   <img src="Assignment3/report-assets/qualitative/text-only-failures-2.webp" alt="A hurricane satellite image and a tweet mentioning relief efforts misclassified as rescue or donations" width="587" height="425" loading="lazy" decoding="async">
                 </a>
               </div>
-              <figcaption class="figure-caption">Figure 23 · Incorrect predictions with their reference labels.</figcaption>
+              <figcaption class="figure-caption">Figure 22 · Incorrect predictions with their reference labels.</figcaption>
             </figure>
           </div>
         </details>
@@ -1027,7 +1024,7 @@
                   <img src="Assignment3/report-assets/qualitative/concat-correct-1.webp" alt="Correct predictions for an affected-person scene and damage to a building in Puerto Rico" width="1162" height="422" loading="lazy" decoding="async">
                 </picture>
               </a>
-              <figcaption class="figure-caption">Figure 24 · Predictions that match the reference label.</figcaption>
+              <figcaption class="figure-caption">Figure 23 · Predictions that match the reference label.</figcaption>
             </figure>
             <h4>Difficult but correct predictions</h4>
             <figure id="examples-concat-difficult" class="figure-card">
@@ -1037,7 +1034,7 @@
                   <img src="Assignment3/report-assets/qualitative/concat-difficult-1.webp" alt="Correct predictions with small score gaps for a commercial advert and an earthquake graphic" width="1166" height="412" loading="lazy" decoding="async">
                 </picture>
               </a>
-              <figcaption class="figure-caption">Figure 25 · Correct predictions with small top-two softmax score gaps.</figcaption>
+              <figcaption class="figure-caption">Figure 24 · Correct predictions with small top-two softmax score gaps.</figcaption>
             </figure>
             <h4>Failure cases</h4>
             <figure id="examples-concat-failures" class="figure-card">
@@ -1049,7 +1046,7 @@
                   <img src="Assignment3/report-assets/qualitative/concat-failures-2.webp" alt="A California Red Flag Warning map misclassified as other relevant information" width="557" height="432" loading="lazy" decoding="async">
                 </a>
               </div>
-              <figcaption class="figure-caption">Figure 26 · Incorrect predictions with their reference labels.</figcaption>
+              <figcaption class="figure-caption">Figure 25 · Incorrect predictions with their reference labels.</figcaption>
             </figure>
           </div>
         </details>
@@ -1065,7 +1062,7 @@
                   <img src="Assignment3/report-assets/qualitative/cross-attention-correct-1.webp" alt="Correct predictions for affected people after an earthquake and damaged coastal buildings" width="1131" height="415" loading="lazy" decoding="async">
                 </picture>
               </a>
-              <figcaption class="figure-caption">Figure 27 · Predictions that match the reference label.</figcaption>
+              <figcaption class="figure-caption">Figure 26 · Predictions that match the reference label.</figcaption>
             </figure>
             <h4>Difficult but correct predictions</h4>
             <figure id="examples-cross-attention-difficult" class="figure-card">
@@ -1077,7 +1074,7 @@
                   <img src="Assignment3/report-assets/qualitative/cross-attention-difficult-2.webp" alt="A hurricane forecast map correctly classified as other relevant information with a small score gap" width="482" height="421" loading="lazy" decoding="async">
                 </a>
               </div>
-              <figcaption class="figure-caption">Figure 28 · Correct predictions with small top-two softmax score gaps.</figcaption>
+              <figcaption class="figure-caption">Figure 27 · Correct predictions with small top-two softmax score gaps.</figcaption>
             </figure>
             <h4>Failure cases</h4>
             <figure id="examples-cross-attention-failures" class="figure-card">
@@ -1089,7 +1086,7 @@
                   <img src="Assignment3/report-assets/qualitative/cross-attention-failures-2.webp" alt="A shelter donation pile misclassified as affected individuals" width="547" height="416" loading="lazy" decoding="async">
                 </a>
               </div>
-              <figcaption class="figure-caption">Figure 29 · Incorrect predictions with their reference labels.</figcaption>
+              <figcaption class="figure-caption">Figure 28 · Incorrect predictions with their reference labels.</figcaption>
             </figure>
           </div>
         </details>
@@ -1100,7 +1097,7 @@
       <h2 class="section-title">Comparison and discussion</h2>
 
       <h3>Overall predictive performance</h3>
-      <p><a href="#table-13">Table 13</a> ranks concatenation first on both test Macro-F1 (77.27%) and top-1 accuracy (84.73%). Cross-attention follows at 74.38% and 84.10%. Text-only reaches 71.45% and 79.63%, followed by image-only at 57.99% and 76.21%. Matched by seed, concatenation gains <strong>19.29 &plusmn; 0.74 percentage points</strong> in Macro-F1 over image-only and <strong>5.82 &plusmn; 0.57 points</strong> over text-only.</p>
+      <p><a href="#table-12">Table 12</a> ranks concatenation first on both test Macro-F1 (77.27%) and top-1 accuracy (84.73%). Cross-attention follows at 74.38% and 84.10%. Text-only reaches 71.45% and 79.63%, followed by image-only at 57.99% and 76.21%. Matched by seed, concatenation gains 19.29 &plusmn; 0.74% in Macro-F1 over image-only and 5.82 &plusmn; 0.57% over text-only.</p>
 
       <h3>Class-specific improvements and remaining errors</h3>
       <p>The text baseline lifts Affected individuals F1 from 0.00% to 53.07% and rescue or donation F1 from 60.25% to 71.32% compared with image-only. Adding pooled image features gives the largest further gains on Infrastructure and utility damage (71.73% to 88.00%) and Other relevant information (76.61% to 84.61%). Cross-attention leads on rescue or donation F1 (77.61%) and infrastructure recall (89.71%). For Affected individuals, cross-attention reaches 36.93 &plusmn; 14.02% F1 compared with 51.75 &plusmn; 4.32% for concatenation. The nine test pairs in this class make the estimate sensitive to a few predictions.</p>
@@ -1112,10 +1109,10 @@
       <p>For the pooled models, training loss keeps falling after validation loss levels off. Text-only has the smallest final-minus-minimum validation-loss drift (0.0185). Cross-attention has the largest drift (0.3660) and reaches a higher peak validation Macro-F1 than concatenation (84.65% versus 83.74%). On test, concatenation has lower cross-entropy (0.4110 &plusmn; 0.0158 versus 0.6101 &plusmn; 0.1685). Some wrong predictions have high softmax scores. A separate calibration evaluation would be needed to interpret those scores as reliable probabilities.</p>
 
       <h3>Accuracy, timing and parameter trade-offs</h3>
-      <p>Both fusion models share 77,539,392 frozen encoder parameters. Concatenation trains 330,757 head parameters and cross-attention trains 437,125. Cross-attention averages 67.32 seconds of head training and validation per run compared with 9.50 seconds for concatenation. Its cached-head latency is 0.1790 ms per pair compared with 0.0179 ms. <a href="#table-14">Table 14</a> reports these timings separately from encoder extraction.</p>
+      <p>Both fusion models share 77,539,392 frozen encoder parameters. Concatenation trains 330,757 head parameters and cross-attention trains 437,125. Cross-attention averages 67.32 seconds of head training and validation per run compared with 9.50 seconds for concatenation. Its cached-head latency is 0.1790 ms per pair compared with 0.0179 ms. <a href="#table-13">Table 13</a> reports these timings separately from encoder extraction.</p>
 
       <h3>Hypothesis assessment</h3>
-      <p>The two fusion models outperform both unimodal baselines on the reported test means. Cross-attention trails concatenation by 2.90 &plusmn; 3.19 Macro-F1 points in the paired comparison. Concatenation delivers the strongest measured test performance and the lower cost of the two fusion models on this split.</p>
+      <p>The two fusion models outperform both unimodal baselines on the reported test means. Cross-attention trails concatenation by 2.90 &plusmn; 3.19% in Macro-F1 in the paired comparison. Concatenation delivers the strongest measured test performance and the lower cost of the two fusion models on this split.</p>
     </section>
 
     <section id="error-analysis">
@@ -1123,9 +1120,9 @@
 
       <h3>Modality support and conflict</h3>
       <p>For each seed we partition all 954 test pairs by the image-only and text-only predictions. Support groups have matching predicted labels. Conflict groups have different predicted labels. Counts and accuracies show mean &plusmn; sample standard deviation across seeds. Bold marks the higher mean fusion accuracy within each group.</p>
-      <div class="mandatory-table-wrap" role="region" aria-labelledby="table-19-caption" tabindex="0">
-        <table id="table-19" class="mandatory-models-table report-table">
-          <caption class="table-caption" id="table-19-caption">Table 19 · Unimodal agreement and fusion accuracy</caption>
+      <div class="mandatory-table-wrap" role="region" aria-labelledby="table-18-caption" tabindex="0">
+        <table id="table-18" class="mandatory-models-table report-table">
+          <caption class="table-caption" id="table-18-caption">Table 18 · Unimodal agreement and fusion accuracy</caption>
           <thead>
             <tr><th scope="col">Group</th><th scope="col">Unimodal outcome</th><th scope="col">Test pairs (share of 954)</th><th scope="col">Concatenation accuracy (%)</th><th scope="col">Cross-attention accuracy (%)</th></tr>
           </thead>
@@ -1152,7 +1149,7 @@
             <img src="Assignment3/report-assets/analysis/error1_embedded_text.webp" alt="Two seed-42 failures. Concatenation mislabels a Spanish dam-evacuation screenshot and the image-only model mislabels an Oxfam fundraising cake table." width="2323" height="934" loading="lazy" decoding="async">
           </picture>
         </a>
-        <figcaption class="figure-caption">Figure 30 · A dam-evacuation screenshot and a fundraising sign misclassified as Not humanitarian.</figcaption>
+        <figcaption class="figure-caption">Figure 29 · A dam-evacuation screenshot and a fundraising sign misclassified as Not humanitarian.</figcaption>
       </figure>
 
       <h4>Boundary of Not humanitarian</h4>
@@ -1166,52 +1163,55 @@
 
       <h4>Shared hard pairs</h4>
       <p>All four configurations miss 47.33 &plusmn; 4.16 test pairs per seed on average (4.96%). Missing article context and multiple plausible labels are possible explanations. Domain-adapted features, leakage-safe context cues or a multi-label evaluation could help test those explanations.</p>
+
+      <h4>High-confidence misclassifications</h4>
+      <p>Overlapping with the error groups above, incorrect test predictions frequently receive very high softmax scores in both unimodal and fusion models rather than narrow margins between competing classes. Standard unweighted cross-entropy does not constrain overfitting on static cached features inflates output logits. Validation-fitted temperature scaling, label smoothing and calibration tracking are candidate improvements.</p>
     </section>
 
     <section id="ablation">
       <h2 class="section-title">Ablation study</h2>
       <h3>Test-time modality shuffling</h3>
-      <p>Using the validation-selected checkpoints for seeds 42, 43 and 44, we evaluate the same 954 test pairs with aligned inputs and with one modality shuffled at a time. Each shuffle pairs one input with its counterpart from a different test sample. The original labels and model weights stay fixed. Drops are computed within each seed as aligned score minus shuffled score, in percentage points (pp). Tables show mean &plusmn; sample standard deviation. Bold marks the best aligned mean.</p>
-      <div class="mandatory-table-wrap" role="region" aria-labelledby="table-20-caption" tabindex="0">
-        <table id="table-20" class="mandatory-models-table report-table">
-          <caption class="table-caption" id="table-20-caption">Table 20 · Test Macro-F1 under modality shuffling</caption>
+      <p>Using the validation-selected checkpoints for seeds 42, 43 and 44, we evaluate the same 954 test pairs with aligned inputs and with one modality shuffled at a time. Each shuffle pairs one input with its counterpart from a different test sample. The original labels and model weights stay fixed. Drops are computed within each seed as aligned score minus shuffled score (%). Tables show mean &plusmn; sample standard deviation. Bold marks the best mean of each setting.</p>
+      <div class="mandatory-table-wrap" role="region" aria-labelledby="table-19-caption" tabindex="0">
+        <table id="table-19" class="mandatory-models-table report-table">
+          <caption class="table-caption" id="table-19-caption">Table 19 · Test Macro-F1 under modality shuffling</caption>
           <thead>
-            <tr><th scope="col">Model</th><th scope="col">Aligned (%)</th><th scope="col">Shuffled image (%)</th><th scope="col">Image drop (pp)</th><th scope="col">Shuffled text (%)</th><th scope="col">Text drop (pp)</th></tr>
+            <tr><th scope="col">Model</th><th scope="col">Aligned (%)</th><th scope="col">Shuffled image (%)</th><th scope="col">Shuffled image drop (%)</th><th scope="col">Shuffled text (%)</th><th scope="col">Shuffled text drop (%)</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row" style="white-space: normal;">Image-only</th><td>57.99 &plusmn; 0.42</td><td>19.42 &plusmn; 2.76</td><td>38.57 &plusmn; 2.34</td><td>57.99 &plusmn; 0.42</td><td>0.00 &plusmn; 0.00</td></tr>
-            <tr><th scope="row" style="white-space: normal;">Text-only</th><td>71.45 &plusmn; 1.03</td><td>71.45 &plusmn; 1.03</td><td>0.00 &plusmn; 0.00</td><td>19.23 &plusmn; 0.66</td><td>52.22 &plusmn; 1.68</td></tr>
+            <tr><th scope="row" style="white-space: normal;">Image-only</th><td>57.99 &plusmn; 0.42</td><td>19.42 &plusmn; 2.76</td><td>38.57 &plusmn; 2.34</td><td><strong>57.99</strong> &plusmn; 0.42</td><td>0.00 &plusmn; 0.00</td></tr>
+            <tr><th scope="row" style="white-space: normal;">Text-only</th><td>71.45 &plusmn; 1.03</td><td><strong>71.45</strong> &plusmn; 1.03</td><td>0.00 &plusmn; 0.00</td><td>19.23 &plusmn; 0.66</td><td>52.22 &plusmn; 1.68</td></tr>
             <tr><th scope="row" style="white-space: normal;">Concatenation fusion</th><td><strong>77.27</strong> &plusmn; 0.52</td><td>40.62 &plusmn; 0.64</td><td>36.66 &plusmn; 0.19</td><td>37.64 &plusmn; 0.65</td><td>39.64 &plusmn; 0.53</td></tr>
             <tr><th scope="row" style="white-space: normal;">Cross-attention</th><td>74.38 &plusmn; 3.40</td><td>46.56 &plusmn; 2.46</td><td>27.81 &plusmn; 5.85</td><td>35.63 &plusmn; 1.50</td><td>38.74 &plusmn; 4.27</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="mandatory-table-wrap" role="region" aria-labelledby="table-21-caption" tabindex="0">
-        <table id="table-21" class="mandatory-models-table report-table">
-          <caption class="table-caption" id="table-21-caption">Table 21 · Test top-1 accuracy under modality shuffling</caption>
+      <div class="mandatory-table-wrap" role="region" aria-labelledby="table-20-caption" tabindex="0">
+        <table id="table-20" class="mandatory-models-table report-table">
+          <caption class="table-caption" id="table-20-caption">Table 20 · Test top-1 accuracy under modality shuffling</caption>
           <thead>
-            <tr><th scope="col">Model</th><th scope="col">Aligned (%)</th><th scope="col">Shuffled image (%)</th><th scope="col">Image drop (pp)</th><th scope="col">Shuffled text (%)</th><th scope="col">Text drop (pp)</th></tr>
+            <tr><th scope="col">Model</th><th scope="col">Aligned (%)</th><th scope="col">Shuffled image (%)</th><th scope="col">Shuffled image drop (%)</th><th scope="col">Shuffled text (%)</th><th scope="col">Shuffled text drop (%)</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row" style="white-space: normal;">Image-only</th><td>76.21 &plusmn; 0.79</td><td>37.07 &plusmn; 2.76</td><td>39.13 &plusmn; 2.04</td><td>76.21 &plusmn; 0.79</td><td>0.00 &plusmn; 0.00</td></tr>
-            <tr><th scope="row" style="white-space: normal;">Text-only</th><td>79.63 &plusmn; 0.26</td><td>79.63 &plusmn; 0.26</td><td>0.00 &plusmn; 0.00</td><td>37.39 &plusmn; 1.43</td><td>42.24 &plusmn; 1.17</td></tr>
+            <tr><th scope="row" style="white-space: normal;">Image-only</th><td>76.21 &plusmn; 0.79</td><td>37.07 &plusmn; 2.76</td><td>39.13 &plusmn; 2.04</td><td><strong>76.21</strong> &plusmn; 0.79</td><td>0.00 &plusmn; 0.00</td></tr>
+            <tr><th scope="row" style="white-space: normal;">Text-only</th><td>79.63 &plusmn; 0.26</td><td><strong>79.63</strong> &plusmn; 0.26</td><td>0.00 &plusmn; 0.00</td><td>37.39 &plusmn; 1.43</td><td>42.24 &plusmn; 1.17</td></tr>
             <tr><th scope="row" style="white-space: normal;">Concatenation fusion</th><td><strong>84.73</strong> &plusmn; 0.37</td><td>60.76 &plusmn; 0.63</td><td>23.97 &plusmn; 0.48</td><td>58.49 &plusmn; 1.17</td><td>26.24 &plusmn; 1.53</td></tr>
             <tr><th scope="row" style="white-space: normal;">Cross-attention</th><td>84.10 &plusmn; 0.44</td><td>62.30 &plusmn; 1.31</td><td>21.80 &plusmn; 0.90</td><td>52.97 &plusmn; 1.06</td><td>31.13 &plusmn; 1.09</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Shuffling an unused modality leaves each unimodal baseline unchanged. Shuffling its active modality reduces Macro-F1 by 38.57 points for image-only and 52.22 for text-only. Both fusion heads lose substantial Macro-F1 when either modality is shuffled.</p>
-      <p>Concatenation drops by 36.66 &plusmn; 0.19 points with shuffled images and 39.64 &plusmn; 0.53 with shuffled text. Cross-attention drops by 27.81 &plusmn; 5.85 points with shuffled images and 38.74 &plusmn; 4.27 with shuffled text. The larger text drop for cross-attention also appears in top-1 accuracy. This experiment measures sensitivity to misaligned inputs at inference.</p>
+      <p>Shuffling an unused modality leaves each unimodal baseline unchanged. Shuffling its active modality reduces Macro-F1 by 38.57% for image-only and 52.22% for text-only. Both fusion heads lose substantial Macro-F1 when either modality is shuffled.</p>
+      <p>Concatenation drops by 36.66 &plusmn; 0.19% with shuffled images and 39.64 &plusmn; 0.53% with shuffled text. Cross-attention drops by 27.81 &plusmn; 5.85% with shuffled images and 38.74 &plusmn; 4.27% with shuffled text. The larger text drop for cross-attention also appears in top-1 accuracy. This experiment measures sensitivity to misaligned inputs at inference.</p>
     </section>
 
     <section id="limitations-conclusion">
       <h2 class="section-title">Limitations and conclusion</h2>
 
       <h3>Data limitations</h3>
-      <p>The retained training split contains 3,186 Not humanitarian pairs and 71 Affected individuals pairs. The test set contains 504 and nine pairs for those classes respectively. Single-label annotations also compress posts that contain several humanitarian themes. The three seeds vary training on one fixed split spanning seven disaster events, so cross-event transfer remains unmeasured.</p>
+      <p>The retained training split contains 3,186 Not humanitarian pairs and 71 Affected individuals pairs. The test set contains 504 and nine pairs for those classes respectively. Single-label annotations also compress posts that contain several humanitarian themes.</p>
 
       <h3>Method limitations</h3>
-      <p>The backbones stay frozen and the heads train on cached FP32 features without data augmentation. Concatenation and cross-attention differ in architecture, input granularity and optimization settings. Cross-attention also varies more across seeds, particularly on Affected individuals. The shuffle study evaluates fixed checkpoints when inputs are mismatched.</p>
+      <p>Concatenation and cross-attention differ in architecture, input granularity and optimization settings. Cross-attention also varies more across seeds, particularly on Affected individuals.</p>
 
       <h3>Generalization and future work</h3>
       <p>Leave-one-event-out splits or an independent crisis dataset would test the model ranking under event shift. OCR, selective backbone fine-tuning and imbalance-aware training address the observed error groups. Post-hoc calibration would test how prediction scores relate to the frequency of correct predictions.</p>
@@ -1220,26 +1220,98 @@
       <p>Both fusion models improve on the two unimodal baselines in the evaluated setup. Pooled concatenation reaches the best mean test Macro-F1 (77.27 &plusmn; 0.52%), the best mean accuracy (84.73 &plusmn; 0.37%) and the lowest test cross-entropy (0.4110 &plusmn; 0.0158). Among the fusion models it also has lower across-seed Macro-F1 variation and lower cached-head cost. Shuffling either modality degrades both fusion models, which shows their predictions depend on both inputs.</p>
     </section>
 
-    <section>
-      <h2 class="section-title">Links</h2>
-      <div class="table-wrap">
-        <table class="links-table">
-          <thead>
-            <tr>
-              <th>Content</th>
-              <th>Link</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Source code</td>
-              <td><a href="https://github.com/shomin2155vn/CO3133-Semester-261-Group-07-Assignments/tree/main/Assignment3" target="_blank" rel="noopener">GitHub repository</a></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </div>
+    <section id="ai-disclosure" class="landing-disclosure-section">
+        <p class="section-label">04 — AI usage Disclosure</p>
+        <div class="disclosure-box landing-disclosure">
+          <p>
+            In accordance with the course's AI-use disclosure requirements,
+            AI assistance during implementation, analysis, report writing,
+            and website development is documented in
+            <a
+              href="https://github.com/shomin2155vn/CO3133-Semester-261-Group-07-Assignments/blob/main/Assignment3/AI_USAGE.md"
+              target="_blank"
+              rel="noopener noreferrer"
+            >AI_USAGE.md</a>.
+            The records describe the tools used, tasks, AI contributions,
+            student verification, and responsible members.
+          </p>
+
+          <p>
+            The group takes full responsibility for all submitted code,
+            numerical results, figures, claims, and text.
+            AI tools supported learning, code and draft refinement,
+            website development, formatting, and language editing.
+            All reported experimental metrics were obtained from runs
+            executed by the group, and result figures were produced
+            from those outputs. Group members reviewed the adopted
+            suggestions and checked them against the implementation,
+            experimental evidence, and assignment requirements.
+          </p>
+        </div>
+      </section>
+
+          <section id="resources">
+            <h2 class="section-title">Links</h2>
+            <div class="table-wrap">
+              <table class="links-table">
+                <thead>
+                  <tr>
+                    <th>Content</th>
+                    <th>Link</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Assignment 3 Repository</td>
+                    <td><a
+                        href="https://github.com/shomin2155vn/CO3133-Semester-261-Group-07-Assignments/tree/main/Assignment3"
+                        target="_blank" rel="noopener">GitHub repository</a></td>
+                  </tr>
+                  <tr>
+                    <td>Assignment 3 Report</td>
+                    <td><a
+                        href="https://github.com/shomin2155vn/CO3133-Semester-261-Group-07-Assignments/tree/main/Assignment3/G07_A3_Report.pdf"
+                        target="_blank" rel="noopener">Report</a></td>
+                  </tr>
+                  <tr>
+                    <td>Assignment 3 Jupyter Notebook</td>
+                    <td><a
+                        href="https://github.com/shomin2155vn/CO3133-Semester-261-Group-07-Assignments/tree/main/Assignment2/Assignment3.ipynb"
+                        target="_blank" rel="noopener">Jupyter Notebook</a></td>
+                  </tr>
+                  <tr>
+                    <td>Assignment 3 Presentation Slides</td>
+                    <td><a
+                        href="https://github.com/shomin2155vn/CO3133-Semester-261-Group-07-Assignments/tree/main/Assignment3/G07_A3_Slides.pdf"
+                        target="_blank" rel="noopener">Presentation Slides</a></td>
+                  </tr>
+                
+                  <tr>
+                    <td>Assignment 3 Main Checkpoints</td>
+                    <td><a
+                        href="https://github.com/shomin2155vn/CO3133-Semester-261-Group-07-Assignments/tree/main/Assignment3/checkpoints/crisismmd-humanitarian-5cfg-3seeds-50ep-fp32-lrp-ca128"
+                        target="_blank" rel="noopener">Main Checkpoints</a></td>
+                  </tr>
+                  <tr>
+                    <td>Assignment 3 Reconstruction Instructions</td>
+                    <td><a
+                        href="https://github.com/shomin2155vn/CO3133-Semester-261-Group-07-Assignments/tree/main/Assignment3/README.md"
+                        target="_blank" rel="noopener">Reconstruction Instructions</a></td>
+                  </tr>
+
+                  <tr>
+                    <td>Assignment 3 YouTube presentation video</td>
+                    <td><a
+                        href="https://www.youtube.com/watch?v=VjmIT9UHcO0"
+                        target="_blank" rel="noopener">YouTube presentation video</a></td>
+                  </tr>
+
+
+                </tbody>
+              </table>
+            </div>
+          </section>
+    </div>
 </main>
 
 <footer>
